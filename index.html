@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiny Steps with Tamy | Licensed Family Child Care in Rancho Cordova, CA</title>
+<meta name="description" content="Tiny Steps with Tamy is a licensed, bilingual family child care home in Rancho Cordova, CA, offering loving, individualized care for infants and toddlers.">
+<style>
+  :root{
+    --cream:#FAF6EF;
+    --warm-white:#FFFFFF;
+    --beige:#EFE6D6;
+    --sage:#7E9172;
+    --sage-dark:#657A5B;
+    --sage-light:#EAEFE4;
+    --dusty-blue:#7C93A8;
+    --dusty-blue-light:#E8EEF2;
+    --wood:#B08D62;
+    --charcoal:#332F28;
+    --muted:#726B5C;
+    --hairline:rgba(51,47,40,0.10);
+    --shadow-soft: 0 20px 50px -25px rgba(51,47,40,0.25);
+    --shadow-card: 0 12px 30px -18px rgba(51,47,40,0.22);
+    --radius-lg: 28px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --ease: cubic-bezier(.22,.61,.36,1);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--font-body);
+    color:var(--charcoal);
+    background:var(--cream);
+    line-height:1.6;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block; max-width:100%;}
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit; cursor:pointer;}
+  .container{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  section{padding:100px 0;}
+  @media (max-width:768px){ section{padding:72px 0;} }
+
+  h1,h2,h3,h4{font-family:var(--font-display); font-weight:400; color:var(--charcoal); letter-spacing:-0.01em;}
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:13px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--sage-dark); font-weight:600; margin-bottom:18px;
+  }
+  .eyebrow::before{
+    content:""; width:28px; height:1px; background:var(--sage-dark);
+  }
+  .section-head{max-width:640px; margin:0 auto 56px; text-align:center;}
+  .section-head h2{font-size:clamp(28px,4vw,42px); margin-bottom:16px;}
+  .section-head p{color:var(--muted); font-size:17px;}
+  .section-head.left{margin-left:0; text-align:left;}
+
+  /* Reveal on scroll */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .8s var(--ease), transform .8s var(--ease);}
+  .reveal.in{opacity:1; transform:translateY(0);}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1; transform:none; transition:none;}
+    html{scroll-behavior:auto;}
+  }
+
+  /* Buttons */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:15px 30px; border-radius:999px; font-size:15px; font-weight:600;
+    border:1px solid transparent; transition:transform .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease), color .25s var(--ease);
+    white-space:nowrap;
+  }
+  .btn-primary{ background:var(--sage-dark); color:var(--warm-white); box-shadow:0 10px 24px -12px rgba(101,122,91,0.55);}
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 16px 30px -12px rgba(101,122,91,0.6); background:var(--charcoal);}
+  .btn-ghost{ background:transparent; color:var(--charcoal); border:1px solid rgba(51,47,40,0.25);}
+  .btn-ghost:hover{ background:var(--warm-white); border-color:var(--charcoal); transform:translateY(-2px);}
+  .btn-light{ background:var(--warm-white); color:var(--charcoal); }
+  .btn-light:hover{ transform:translateY(-2px); box-shadow:var(--shadow-card);}
+  .btn:active{ transform:translateY(0) scale(0.98); }
+  .btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible{
+    outline:3px solid var(--dusty-blue); outline-offset:3px;
+  }
+
+  /* Nav */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    background:rgba(250,246,239,0.75);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid transparent;
+    transition:background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  header.scrolled{ background:rgba(250,246,239,0.92); border-bottom-color:var(--hairline); box-shadow:0 8px 24px -20px rgba(51,47,40,0.35);}
+  .nav-inner{ max-width:1180px; margin:0 auto; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:24px;}
+  .brand{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-size:19px; color:var(--charcoal); }
+  .brand-mark{ width:38px; height:38px; border-radius:50%; background:var(--sage-light); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .brand-mark svg{width:20px; height:20px;}
+  .nav-links{ display:flex; align-items:center; gap:34px;}
+  .nav-links a{ font-size:14.5px; font-weight:500; color:var(--charcoal); position:relative; padding:4px 0;}
+  .nav-links a::after{ content:""; position:absolute; left:0; bottom:0; height:1px; width:0; background:var(--sage-dark); transition:width .3s var(--ease);}
+  .nav-links a:hover::after{ width:100%; }
+  .nav-cta{ display:flex; align-items:center; gap:14px; }
+  .nav-cta .btn{ padding:12px 24px; font-size:14px;}
+  .nav-toggle{ display:none; background:none; border:none; width:44px; height:44px; align-items:center; justify-content:center; }
+  .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after{
+    content:""; display:block; width:22px; height:2px; background:var(--charcoal); position:relative; transition:transform .3s var(--ease), opacity .3s var(--ease);
+  }
+  .nav-toggle span::before{ position:absolute; top:-7px; }
+  .nav-toggle span::after{ position:absolute; top:7px; }
+
+  @media (max-width:920px){
+    .nav-links{
+      position:fixed; top:70px; left:0; right:0; background:var(--warm-white);
+      flex-direction:column; align-items:flex-start; gap:0; padding:8px 24px 20px;
+      border-bottom:1px solid var(--hairline); box-shadow:0 20px 30px -25px rgba(0,0,0,0.2);
+      transform:translateY(-12px); opacity:0; pointer-events:none; transition:transform .3s var(--ease), opacity .3s var(--ease);
+    }
+    .nav-links.open{ transform:translateY(0); opacity:1; pointer-events:auto; }
+    .nav-links a{ width:100%; padding:14px 0; border-bottom:1px solid var(--hairline); }
+    .nav-cta .social-dropdown{ display:none; }
+    .nav-toggle{ display:flex; }
+  }
+
+  /* Hero */
+  .hero{
+    position:relative; padding:168px 0 100px; overflow:hidden;
+    background:linear-gradient(180deg,#FDFBF6 0%, var(--cream) 70%);
+  }
+  .hero-blob{ position:absolute; border-radius:50%; filter:blur(2px); z-index:0; }
+  .hero-blob.b1{ width:420px; height:420px; background:radial-gradient(circle at 30% 30%, rgba(126,145,114,0.30), rgba(126,145,114,0) 70%); top:-120px; right:-100px;}
+  .hero-blob.b2{ width:360px; height:360px; background:radial-gradient(circle at 60% 40%, rgba(124,147,168,0.28), rgba(124,147,168,0) 70%); bottom:-140px; left:-120px;}
+  .hero-inner{ position:relative; z-index:1; display:grid; grid-template-columns:1.1fr 0.9fr; gap:64px; align-items:center;}
+  @media (max-width:960px){ .hero-inner{ grid-template-columns:1fr; gap:48px; } .hero{ padding-top:140px; } }
+  .hero-copy h1{ font-size:clamp(36px,5.2vw,58px); line-height:1.12; margin-bottom:22px;}
+  .hero-copy h1 em{ font-style:italic; color:var(--sage-dark); }
+  .hero-copy p.lead{ font-size:18px; color:var(--muted); max-width:520px; margin-bottom:34px;}
+  .hero-ctas{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:44px;}
+  .hero-trust{ display:flex; flex-wrap:wrap; gap:26px; }
+  .trust-item{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; color:var(--charcoal); }
+  .trust-item svg{ width:20px; height:20px; color:var(--sage-dark); flex-shrink:0;}
+
+  .hero-visual{ position:relative; }
+  .hero-card{
+    position:relative; background:var(--warm-white); border-radius:var(--radius-lg);
+    padding:36px; box-shadow:var(--shadow-soft); border:1px solid var(--hairline);
+  }
+  .hero-card-illustration{ width:100%; aspect-ratio:1/1; border-radius:var(--radius-md); background:linear-gradient(160deg, var(--sage-light), var(--dusty-blue-light)); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;}
+  .hero-card-illustration svg{ width:62%; height:62%; }
+  .hero-float{
+    position:absolute; background:var(--warm-white); border-radius:16px; padding:14px 18px;
+    box-shadow:var(--shadow-card); display:flex; align-items:center; gap:12px; border:1px solid var(--hairline);
+    animation:float 5s ease-in-out infinite;
+  }
+  .hero-float.f1{ top:18px; left:-30px; animation-delay:0s;}
+  .hero-float.f2{ bottom:26px; right:-24px; animation-delay:1.4s;}
+  .hero-float svg{ width:22px; height:22px; color:var(--dusty-blue); flex-shrink:0;}
+  .hero-float strong{ display:block; font-size:14px; }
+  .hero-float span{ font-size:12px; color:var(--muted); }
+  @keyframes float{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-10px);} }
+  @media (prefers-reduced-motion: reduce){ .hero-float{ animation:none; } }
+  @media (max-width:520px){ .hero-float{ display:none; } }
+
+  /* Icon tiles */
+  .icon-tile{ width:52px; height:52px; border-radius:14px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .icon-tile svg{ width:26px; height:26px; }
+  .icon-tile.sage{ background:var(--sage-light); color:var(--sage-dark); }
+  .icon-tile.blue{ background:var(--dusty-blue-light); color:var(--dusty-blue); }
+  .icon-tile.beige{ background:var(--beige); color:var(--wood); }
+
+  /* Feature grid */
+  .grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+  .grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+  @media (max-width:960px){ .grid-4{ grid-template-columns:repeat(2,1fr);} .grid-3{ grid-template-columns:1fr; } }
+  @media (max-width:640px){ .grid-4{ grid-template-columns:1fr;} .grid-2{ grid-template-columns:1fr; } }
+
+  .card{
+    background:var(--warm-white); border-radius:var(--radius-md); padding:32px;
+    border:1px solid var(--hairline); transition:transform .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  .card:hover{ transform:translateY(-6px); box-shadow:var(--shadow-card); }
+  .card h3{ font-size:20px; margin:18px 0 10px; }
+  .card p{ color:var(--muted); font-size:15px; }
+
+  /* Difference / why section */
+  .why{ background:var(--sage-light); }
+
+  /* About */
+  .about-grid{ display:grid; grid-template-columns:0.85fr 1.15fr; gap:64px; align-items:center; }
+  @media (max-width:900px){ .about-grid{ grid-template-columns:1fr; gap:40px; } }
+  .about-photo{
+    position:relative; aspect-ratio:4/5; border-radius:var(--radius-lg); overflow:hidden;
+    background:linear-gradient(150deg, var(--beige), var(--sage-light));
+    display:flex; align-items:center; justify-content:center; border:1px solid var(--hairline);
+    box-shadow:var(--shadow-soft);
+  }
+  .about-photo .monogram{
+    width:150px; height:150px; border-radius:50%; border:2px solid var(--wood);
+    display:flex; align-items:center; justify-content:center; font-family:var(--font-display);
+    font-size:64px; color:var(--sage-dark); background:var(--warm-white);
+  }
+  .about-photo .caption{ position:absolute; bottom:22px; left:22px; right:22px; background:rgba(255,255,255,0.85); backdrop-filter:blur(6px); border-radius:12px; padding:12px 16px; font-size:13px; color:var(--muted); text-align:center;}
+  .about-badges{ display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+  .badge-pill{ display:inline-flex; align-items:center; gap:8px; background:var(--sage-light); color:var(--sage-dark); font-size:13px; font-weight:600; padding:9px 16px; border-radius:999px; }
+  .badge-pill svg{ width:15px; height:15px; }
+  .quote{ font-family:var(--font-display); font-style:italic; font-size:22px; color:var(--charcoal); border-left:3px solid var(--sage-dark); padding-left:22px; margin:26px 0; }
+  .quote span{ display:block; margin-top:10px; font-family:var(--font-body); font-style:normal; font-size:14px; color:var(--muted); }
+
+  /* Programs */
+  .program-card{ background:var(--warm-white); border-radius:var(--radius-lg); padding:40px; border:1px solid var(--hairline); box-shadow:var(--shadow-card); }
+  .program-card .icon-tile{ margin-bottom:20px; width:60px; height:60px; border-radius:16px;}
+  .program-card .icon-tile svg{ width:30px; height:30px;}
+  .program-card h3{ font-size:24px; margin-bottom:6px; }
+  .program-card .age{ font-size:13px; color:var(--sage-dark); font-weight:700; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:18px; display:block;}
+  .program-list li{ display:flex; gap:10px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--hairline); font-size:15px; color:var(--charcoal); }
+  .program-list li:first-child{ border-top:none; }
+  .program-list svg{ width:18px; height:18px; color:var(--sage-dark); flex-shrink:0; margin-top:2px;}
+
+  /* Timeline (approach) */
+  .timeline{ display:grid; grid-template-columns:repeat(6,1fr); gap:16px; position:relative; }
+  .timeline::before{ content:""; position:absolute; top:26px; left:0; right:0; height:1px; background:var(--hairline); }
+  @media (max-width:900px){ .timeline{ grid-template-columns:1fr; gap:0; } .timeline::before{ display:none; } }
+  .tl-item{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px; position:relative; }
+  @media (max-width:900px){
+    .tl-item{ flex-direction:row; text-align:left; align-items:flex-start; padding:22px 0; border-top:1px solid var(--hairline); }
+    .tl-item:first-child{ border-top:none; }
+  }
+  .tl-dot{ width:52px; height:52px; border-radius:50%; background:var(--warm-white); border:1px solid var(--hairline); display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow-card); flex-shrink:0; position:relative; z-index:1;}
+  .tl-dot svg{ width:24px; height:24px; color:var(--sage-dark); }
+  .tl-item h4{ font-size:15px; font-family:var(--font-body); font-weight:700; }
+  .tl-item p{ font-size:13px; color:var(--muted); }
+
+  /* Safety */
+  .safety{ background:var(--charcoal); color:var(--cream); }
+  .safety .section-head h2{ color:var(--cream); }
+  .safety .section-head p{ color:rgba(250,246,239,0.7); }
+  .safety-card{ background:rgba(250,246,239,0.06); border:1px solid rgba(250,246,239,0.14); border-radius:var(--radius-md); padding:30px; }
+  .safety-card h3{ color:var(--cream); font-size:19px; margin:16px 0 8px; }
+  .safety-card p{ color:rgba(250,246,239,0.68); font-size:14.5px; }
+  .safety .icon-tile{ background:rgba(126,145,114,0.22); color:#B9CBAE; }
+
+  /* Steps */
+  .steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:28px; counter-reset:step; }
+  @media (max-width:800px){ .steps{ grid-template-columns:1fr; } }
+  .step{ position:relative; padding:34px 28px; background:var(--warm-white); border-radius:var(--radius-md); border:1px solid var(--hairline); }
+  .step-num{ font-family:var(--font-display); font-size:42px; color:var(--sage-light); -webkit-text-stroke:1.5px var(--sage-dark); position:absolute; top:18px; right:22px; }
+  .step h3{ font-size:19px; margin:10px 0 8px; max-width:80%; }
+  .step p{ color:var(--muted); font-size:14.5px; }
+
+  /* FAQ */
+  .faq-list{ max-width:760px; margin:0 auto; }
+  .faq-item{ border-bottom:1px solid var(--hairline); }
+  .faq-item summary{
+    list-style:none; cursor:pointer; padding:24px 4px; display:flex; align-items:center; justify-content:space-between; gap:20px;
+    font-weight:600; font-size:16.5px;
+  }
+  .faq-item summary::-webkit-details-marker{ display:none; }
+  .faq-plus{ width:26px; height:26px; border-radius:50%; border:1px solid var(--hairline); display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative;}
+  .faq-plus::before, .faq-plus::after{ content:""; position:absolute; background:var(--charcoal); transition:transform .3s var(--ease); }
+  .faq-plus::before{ width:11px; height:1.5px; }
+  .faq-plus::after{ width:1.5px; height:11px; }
+  details[open] .faq-plus::after{ transform:scaleY(0); }
+  details[open] summary{ color:var(--sage-dark); }
+  .faq-item p{ padding:0 4px 24px; color:var(--muted); font-size:15px; max-width:640px; }
+
+  /* Contact */
+  .contact{ background:var(--sage-light); }
+  .contact-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:48px; }
+  @media (max-width:900px){ .contact-grid{ grid-template-columns:1fr; } }
+  .contact-info{ background:var(--charcoal); color:var(--cream); border-radius:var(--radius-lg); padding:44px; }
+  .contact-info h3{ color:var(--cream); font-size:26px; margin-bottom:14px; }
+  .contact-info p{ color:rgba(250,246,239,0.7); margin-bottom:30px; }
+  .contact-row{ display:flex; gap:14px; align-items:flex-start; padding:16px 0; border-top:1px solid rgba(250,246,239,0.14); }
+  .contact-row:first-of-type{ border-top:none; }
+  .contact-row svg{ width:20px; height:20px; color:#B9CBAE; flex-shrink:0; margin-top:2px;}
+  .contact-row strong{ display:block; font-size:14px; margin-bottom:2px; }
+  .contact-row span{ font-size:14px; color:rgba(250,246,239,0.7); }
+
+  .form-card{ background:var(--warm-white); border-radius:var(--radius-lg); padding:44px; box-shadow:var(--shadow-soft); }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:560px){ .form-row{ grid-template-columns:1fr; } }
+  .field{ margin-bottom:20px; }
+  .field label{ display:block; font-size:13.5px; font-weight:600; margin-bottom:7px; }
+  .field .req{ color:var(--sage-dark); }
+  .field input, .field select, .field textarea{
+    width:100%; padding:13px 16px; border-radius:12px; border:1px solid rgba(51,47,40,0.18);
+    background:var(--cream); font-family:inherit; font-size:15px; color:var(--charcoal);
+    transition:border-color .25s var(--ease), background .25s var(--ease);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:none; border-color:var(--sage-dark); background:var(--warm-white); }
+  .field textarea{ resize:vertical; min-height:100px; }
+  .field-hint{ font-size:12.5px; color:var(--muted); margin-top:7px; }
+  .field-hint.error{ color:#A8463A; font-weight:600; }
+  .form-note{ font-size:13px; color:var(--muted); margin-top:14px; }
+  .form-success{ display:none; background:var(--sage-light); color:var(--sage-dark); border-radius:12px; padding:16px 18px; font-size:14px; font-weight:600; margin-top:18px; align-items:center; gap:10px;}
+  .form-success.show{ display:flex; }
+  .form-success svg{ width:20px; height:20px; flex-shrink:0; }
+  .form-error{ display:none; background:#F6E9E7; color:#A8463A; border-radius:12px; padding:16px 18px; font-size:14px; font-weight:600; margin-top:18px; align-items:center; gap:10px;}
+  .form-error.show{ display:flex; }
+  .form-error svg{ width:20px; height:20px; flex-shrink:0; }
+  .btn:disabled{ opacity:.6; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  /* Footer */
+  footer{ background:var(--charcoal); color:rgba(250,246,239,0.65); padding:64px 0 28px; }
+  .footer-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; padding-bottom:44px; border-bottom:1px solid rgba(250,246,239,0.12); }
+  @media (max-width:800px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:520px){ .footer-grid{ grid-template-columns:1fr; } }
+  .footer-brand .brand{ color:var(--cream); margin-bottom:14px; }
+  .footer-brand .brand-mark{ background:rgba(250,246,239,0.1); }
+  .footer-brand .brand-mark svg{ color:#B9CBAE; }
+  .footer-brand p{ font-size:14px; max-width:280px; }
+  .footer-col h4{ font-family:var(--font-body); font-size:13px; text-transform:uppercase; letter-spacing:0.08em; color:var(--cream); margin-bottom:16px; font-weight:700;}
+  .footer-col li{ margin-bottom:11px; font-size:14.5px; }
+  .footer-col a:hover{ color:var(--cream); }
+  .footer-bottom{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:26px; font-size:13px; }
+  .social-row{ display:flex; gap:12px; }
+  .social-row a{ width:38px; height:38px; border-radius:50%; background:rgba(250,246,239,0.08); display:flex; align-items:center; justify-content:center; transition:background .25s var(--ease); }
+  .social-row a:hover{ background:rgba(250,246,239,0.18); }
+  .social-row svg{ width:17px; height:17px; }
+
+  /* Skip link */
+  .skip-link{ position:absolute; left:-9999px; top:0; background:var(--charcoal); color:var(--cream); padding:12px 20px; border-radius:0 0 10px 0; z-index:2000; }
+  .skip-link:focus{ left:0; }
+
+  ::selection{ background:var(--sage-light); color:var(--sage-dark); }
+
+  /* Social dropdown (nav) */
+  .social-dropdown{ position:relative; }
+  .social-toggle-chevron{ transition:transform .3s var(--ease); }
+  #socialToggle[aria-expanded="true"] .social-toggle-chevron{ transform:rotate(180deg); }
+  .social-menu{
+    position:absolute; top:calc(100% + 12px); right:0; width:270px;
+    background:var(--warm-white); border-radius:18px; border:1px solid var(--hairline);
+    box-shadow:var(--shadow-soft); padding:10px; z-index:1200;
+    opacity:0; transform:translateY(-8px) scale(.97); pointer-events:none;
+    transition:opacity .25s var(--ease), transform .25s var(--ease);
+  }
+  .social-menu.open{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+  .social-menu-item{ display:flex; align-items:center; gap:12px; padding:10px; border-radius:12px; transition:background .2s var(--ease), transform .2s var(--ease); }
+  .social-menu-item:hover{ background:var(--sage-light); transform:translateX(2px); }
+  .social-menu-item strong{ display:block; font-size:14px; }
+  .social-menu-item > span > span{ font-size:12px; color:var(--muted); font-weight:400; }
+  .icon-tile.sm{ width:36px; height:36px; border-radius:10px; }
+  .icon-tile.sm svg{ width:18px; height:18px; }
+
+  /* Mobile social row (inside mobile menu) */
+  .mobile-social-row{ display:none; gap:12px; padding:18px 0 6px; }
+  @media (max-width:920px){ .mobile-social-row{ display:flex; } }
+  .mobile-social-row a{
+    width:42px; height:42px; border-radius:50%; background:var(--sage-light); color:var(--sage-dark);
+    display:flex; align-items:center; justify-content:center; transition:transform .25s var(--ease), background .25s var(--ease);
+  }
+  .mobile-social-row a:hover{ background:var(--sage); color:var(--warm-white); transform:translateY(-2px); }
+  .mobile-social-row svg{ width:19px; height:19px; }
+
+  /* Stats / counters */
+  .stats{ padding:0; position:relative; z-index:2; margin-top:-48px; }
+  @media (max-width:768px){ .stats{ margin-top:-32px; } }
+  .stats-bar{
+    background:var(--warm-white); border-radius:var(--radius-lg); border:1px solid var(--hairline);
+    box-shadow:var(--shadow-soft); display:grid; grid-template-columns:repeat(3,1fr); padding:40px 20px;
+  }
+  .stat{ text-align:center; padding:0 16px; position:relative; }
+  .stat:not(:last-child)::after{ content:""; position:absolute; right:0; top:8%; height:84%; width:1px; background:var(--hairline); }
+  .stat-number{ font-family:var(--font-display); font-size:clamp(32px,4vw,48px); color:var(--sage-dark); display:block; font-variant-numeric:tabular-nums; }
+  .stat-label{ font-size:13.5px; color:var(--muted); font-weight:600; margin-top:6px; display:block; }
+  @media (max-width:700px){
+    .stats-bar{ grid-template-columns:1fr; gap:24px; }
+    .stat:not(:last-child)::after{ display:none; }
+    .stat:not(:last-child){ border-bottom:1px solid var(--hairline); padding-bottom:20px; }
+  }
+
+  /* Card hover: lift + icon zoom, applied consistently */
+  .icon-tile{ transition:transform .35s var(--ease); }
+  .card:hover .icon-tile, .program-card:hover .icon-tile, .safety-card:hover .icon-tile{ transform:scale(1.08) rotate(-3deg); }
+  .program-card{ transition:transform .35s var(--ease), box-shadow .35s var(--ease); }
+  .program-card:hover{ transform:translateY(-6px); box-shadow:var(--shadow-soft); }
+  .step{ transition:transform .35s var(--ease), box-shadow .35s var(--ease); }
+  .step:hover{ transform:translateY(-6px); box-shadow:var(--shadow-card); }
+  .safety-card{ transition:transform .35s var(--ease), background .35s var(--ease), border-color .35s var(--ease); }
+  .safety-card:hover{ transform:translateY(-6px); background:rgba(250,246,239,0.1); border-color:rgba(250,246,239,0.28); }
+  .form-card{ transition:box-shadow .35s var(--ease); }
+  .form-card:hover{ box-shadow:0 26px 60px -25px rgba(51,47,40,0.3); }
+
+  /* Hero card + illustration zoom */
+  .hero-card{ transition:transform .4s var(--ease), box-shadow .4s var(--ease); }
+  .hero-card:hover{ transform:translateY(-4px); box-shadow:0 26px 60px -25px rgba(51,47,40,0.32); }
+  .hero-card-illustration svg{ transition:transform .6s var(--ease); }
+  .hero-card:hover .hero-card-illustration svg{ transform:scale(1.06); }
+
+  /* About photo zoom */
+  .about-photo .monogram{ transition:transform .5s var(--ease); }
+  .about-photo:hover .monogram{ transform:scale(1.08); }
+
+  /* Button micro-animation */
+  .btn svg{ transition:transform .3s var(--ease); }
+  .btn-primary:hover svg{ transform:translateY(-2px) rotate(-4deg); }
+
+  /* Timeline entrance + drawing line */
+  .timeline::before{ transform-origin:left; transform:scaleX(0); transition:transform 1.1s var(--ease) .15s; }
+  .timeline.in::before{ transform:scaleX(1); }
+  .tl-dot{ transition:transform .3s var(--ease); }
+  .tl-item:hover .tl-dot{ transform:translateY(-4px); box-shadow:var(--shadow-soft); }
+
+  /* Animated FAQ accordion */
+  .faq-item .faq-body{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s var(--ease); }
+  .faq-item[open] .faq-body{ grid-template-rows:1fr; }
+  .faq-body-inner{ overflow:hidden; }
+
+  /* Back to top */
+  .back-to-top{
+    position:fixed; right:24px; bottom:24px; width:52px; height:52px; border-radius:50%;
+    background:var(--sage-dark); color:var(--warm-white); border:none; display:flex; align-items:center; justify-content:center;
+    box-shadow:var(--shadow-card); opacity:0; transform:translateY(12px) scale(.9); pointer-events:none;
+    transition:opacity .3s var(--ease), transform .3s var(--ease), background .3s var(--ease);
+    z-index:900;
+  }
+  .back-to-top.show{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+  .back-to-top:hover{ background:var(--charcoal); transform:translateY(-4px) scale(1.05); }
+  .back-to-top svg{ width:20px; height:20px; }
+  @media (max-width:640px){ .back-to-top{ right:16px; bottom:16px; width:46px; height:46px; } }
+  @media (prefers-reduced-motion: reduce){
+    .back-to-top{ transition:opacity .01s linear; }
+  }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<header id="siteHeader">
+  <div class="nav-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 3-3 6-1 8s6 2 8-1"/><circle cx="7" cy="15" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>
+      </span>
+      Tiny Steps with Tamy
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#about">About</a>
+      <a href="#programs">Programs</a>
+      <a href="#approach">Our Approach</a>
+      <a href="#safety">Safety</a>
+      <a href="#faq">FAQ</a>
+      <div class="mobile-social-row">
+        <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M14 8.5h1.5V6H14a3 3 0 0 0-3 3v1.5H9.5V13H11v7h2.5v-7H15l.5-2.5H13.5V9a.5.5 0 0 1 .5-.5z"/></svg></a>
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+      </div>
+    </nav>
+    <div class="nav-cta">
+      <div class="social-dropdown">
+        <button class="btn btn-ghost" id="socialToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="socialMenu">
+          Contact Us
+          <svg class="social-toggle-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="social-menu" id="socialMenu" role="menu" aria-hidden="true">
+          <a href="#" role="menuitem" class="social-menu-item" target="_blank" rel="noopener">
+            <span class="icon-tile sage sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M14 8.5h1.5V6H14a3 3 0 0 0-3 3v1.5H9.5V13H11v7h2.5v-7H15l.5-2.5H13.5V9a.5.5 0 0 1 .5-.5z"/></svg></span>
+            <span><strong>Facebook</strong><span>See updates &amp; photos</span></span>
+          </a>
+          <a href="#" role="menuitem" class="social-menu-item" target="_blank" rel="noopener">
+            <span class="icon-tile blue sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></span>
+            <span><strong>Instagram</strong><span>Peek inside our day</span></span>
+          </a>
+          <a href="#" role="menuitem" class="social-menu-item" target="_blank" rel="noopener">
+            <span class="icon-tile beige sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+            <span><strong>WhatsApp</strong><span>Message us directly</span></span>
+          </a>
+        </div>
+      </div>
+      <a href="#contact" class="btn btn-primary">Schedule a Tour</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div id="top"></div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-blob b1"></div>
+    <div class="hero-blob b2"></div>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">Licensed Family Child Care &middot; Rancho Cordova, CA</p>
+        <h1>Where every little step<br>is met with <em>love</em>.</h1>
+        <p class="lead">A warm, home-based child care experience for infants and toddlers &mdash; guided by over 10 years of experience, individualized attention, and a bilingual, Montessori-inspired approach.</p>
+        <div class="hero-ctas">
+          <a href="#contact" class="btn btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            Schedule a Tour
+          </a>
+          <a href="#contact" class="btn btn-ghost">Contact Us</a>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
+            Licensed &amp; Insured
+          </div>
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            10+ Years Experience
+          </div>
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 20c0-2.2 1.8-4 4-4s4 1.8 4 4"/></svg>
+            Small Group Sizes
+          </div>
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9l-1 3 1 3H4z"/><path d="M4 5v15M13 8h7l-1 3 1 3h-7"/></svg>
+            English &amp; Spanish
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <div class="hero-card-illustration">
+            <svg viewBox="0 0 200 200" fill="none">
+              <path d="M40 120c0-40 25-65 60-65s60 25 60 65" stroke="#7E9172" stroke-width="3" stroke-linecap="round"/>
+              <path d="M100 55v-15" stroke="#7E9172" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="100" cy="130" r="26" fill="#EAEFE4" stroke="#7E9172" stroke-width="2.5"/>
+              <path d="M90 130a10 10 0 1 1 20 0" stroke="#657A5B" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="60" cy="150" r="14" fill="#E8EEF2" stroke="#7C93A8" stroke-width="2.5"/>
+              <circle cx="140" cy="150" r="14" fill="#E8EEF2" stroke="#7C93A8" stroke-width="2.5"/>
+              <path d="M40 170h120" stroke="#B08D62" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="hero-float f1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            <span style="display:block"><strong>Made with Love</strong><span>Every single day</span></span>
+          </div>
+          <div class="hero-float f2">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
+            <span style="display:block"><strong>Safe Home</strong><span>Licensed &amp; secure</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats" aria-label="Highlights">
+    <div class="container">
+      <div class="stats-bar reveal">
+        <div class="stat">
+          <span class="stat-number" data-target="10" data-suffix="+">0</span>
+          <span class="stat-label">Years of Experience</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number" data-target="2" data-suffix="">0</span>
+          <span class="stat-label">Languages Spoken Daily</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number" data-target="100" data-suffix="%">0</span>
+          <span class="stat-label">Licensed &amp; Background-Checked</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY FAMILY CHILD CARE -->
+  <section class="why" id="why">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;">The Difference</p>
+        <h2>Not a daycare center.<br>A second home.</h2>
+        <p>Tiny Steps with Tamy is a small, licensed family child care home &mdash; where your child is known by name, not by number.</p>
+      </div>
+      <div class="grid-4">
+        <div class="card reveal">
+          <div class="icon-tile sage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 20c0-2.2 1.8-4 4-4s4 1.8 4 4"/></svg>
+          </div>
+          <h3>Small Class Sizes</h3>
+          <p>A limited number of children means more one-on-one time, closer bonds, and better care for every little one.</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon-tile blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          </div>
+          <h3>Individual Attention</h3>
+          <p>Every child's pace, needs, and personality are seen and honored &mdash; never rushed, never overlooked.</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon-tile beige">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h4v-6h2v6h4a1 1 0 0 0 1-1v-9"/></svg>
+          </div>
+          <h3>A Real Home Environment</h3>
+          <p>Warm, calm, and familiar &mdash; children thrive in a real home setting instead of an institutional classroom.</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon-tile sage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9l-1 3 1 3H4z"/><path d="M4 5v15M13 8h7l-1 3 1 3h-7"/></svg>
+          </div>
+          <h3>Bilingual Care</h3>
+          <p>Children are gently immersed in both English and Spanish throughout their day, building an early love of language.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="container about-grid">
+      <div class="about-photo reveal">
+        <div class="monogram">T</div>
+        <div class="caption">Photo of Tamy &amp; the home coming soon</div>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Meet Your Caregiver</p>
+        <h2 style="font-size:clamp(28px,4vw,40px); margin-bottom:20px;">Hi, I'm Tamy.</h2>
+        <p style="color:var(--muted); font-size:16.5px; margin-bottom:6px;">For over 10 years, I've had the privilege of caring for infants and toddlers as they take their very first steps &mdash; literally and figuratively. Tiny Steps with Tamy was born from a simple belief: every child deserves to be cared for like family.</p>
+        <div class="quote">
+          My goal is to help every child take their very first steps &mdash; through love, learning, patience, and safety.
+          <span>&mdash; Tamy, Founder &amp; Lead Caregiver</span>
+        </div>
+        <div class="about-badges">
+          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> 10+ Years Experience</span>
+          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> CPR &amp; First Aid Certified</span>
+          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Background Checked</span>
+          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Bilingual: English &amp; Spanish</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRAMS -->
+  <section id="programs" style="background:var(--warm-white);">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Programs</p>
+        <h2>Care built around your child's age &amp; stage</h2>
+        <p>Two dedicated programs, each thoughtfully designed for the developmental needs of infants and toddlers.</p>
+      </div>
+      <div class="grid-2">
+        <div class="program-card reveal">
+          <div class="icon-tile sage">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          </div>
+          <span class="age">6 Weeks &ndash; 18 Months</span>
+          <h3>Infant Care</h3>
+          <ul class="program-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Individualized feeding &amp; sleep schedules</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Gentle sensory &amp; tummy-time activities</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Daily reports on naps, meals &amp; milestones</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Soft, secure, low-stimulation environment</li>
+          </ul>
+        </div>
+        <div class="program-card reveal">
+          <div class="icon-tile blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+          </div>
+          <span class="age">18 Months &ndash; 3 Years</span>
+          <h3>Toddler Care</h3>
+          <ul class="program-list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Montessori-inspired learning activities</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Bilingual songs, stories &amp; conversation</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Potty-training support &amp; independence skills</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Outdoor play &amp; gross-motor development</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPROACH / DAILY RHYTHM -->
+  <section id="approach">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Our Approach</p>
+        <h2>A day rooted in love &amp; learning</h2>
+        <p>A gentle, predictable rhythm helps little ones feel safe, secure, and ready to explore.</p>
+      </div>
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-6M14 20l6-6M9 14l6-6"/></svg></div>
+          <h4>Arrival &amp; Free Play</h4>
+          <p>Warm welcome, free exploration</p>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h9l5 5v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 8h5M8 12h8M8 16h6"/></svg></div>
+          <h4>Learning Circle</h4>
+          <p>Bilingual songs &amp; stories</p>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16M6 11V7a6 6 0 0 1 12 0v4"/></svg></div>
+          <h4>Snack Time</h4>
+          <p>Nutritious, home-prepared food</p>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></div>
+          <h4>Outdoor Time</h4>
+          <p>Fresh air &amp; active play</p>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+          <h4>Quiet &amp; Nap</h4>
+          <p>Restful, individualized sleep</p>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
+          <h4>Pickup &amp; Recap</h4>
+          <p>A loving goodbye &amp; daily update</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="safety" id="safety">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow" style="justify-content:center; display:inline-flex; color:#B9CBAE;">Health &amp; Safety</p>
+        <h2>Your child's safety is our foundation</h2>
+        <p>Every detail of our home &mdash; and our practices &mdash; is designed around your peace of mind.</p>
+      </div>
+      <div class="grid-4">
+        <div class="safety-card reveal">
+          <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg></div>
+          <h3>Licensed Home</h3>
+          <p>Licensed by the California Department of Social Services, Community Care Licensing Division.</p>
+        </div>
+        <div class="safety-card reveal">
+          <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
+          <h3>Background Checked</h3>
+          <p>Fingerprinted, cleared, and CPR &amp; First Aid certified for infants and toddlers.</p>
+        </div>
+        <div class="safety-card reveal">
+          <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h4v-6h2v6h4a1 1 0 0 0 1-1v-9"/></svg></div>
+          <h3>Secure Environment</h3>
+          <p>Childproofed home, secure entry, and constant supervision at every hour of the day.</p>
+        </div>
+        <div class="safety-card reveal">
+          <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 5 5.5.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.5-.7z"/></svg></div>
+          <h3>Health Protocols</h3>
+          <p>Daily sanitation, healthy-meal standards, and clear illness policies to protect every child.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GETTING STARTED -->
+  <section id="tour">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Getting Started</p>
+        <h2>Enrolling is simple</h2>
+        <p>Three easy steps between where you are now, and your child's new home away from home.</p>
+      </div>
+      <div class="steps reveal">
+        <div class="step">
+          <span class="step-num">1</span>
+          <h3>Schedule a Tour</h3>
+          <p>Reach out through the form below or by phone to find a time that works for your family.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">2</span>
+          <h3>Meet Tamy &amp; Visit</h3>
+          <p>Tour the home, meet Tamy in person, and ask every question on your mind.</p>
+        </div>
+        <div class="step">
+          <span class="step-num">3</span>
+          <h3>Enroll with Confidence</h3>
+          <p>Complete enrollment paperwork and welcome your little one to their new home away from home.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="background:var(--warm-white);">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Questions</p>
+        <h2>Frequently asked questions</h2>
+      </div>
+      <div class="faq-list reveal">
+        <details class="faq-item" open>
+          <summary>Is Tiny Steps with Tamy licensed?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p>Yes. Tiny Steps with Tamy is a licensed Family Child Care Home, regulated by the California Department of Social Services, Community Care Licensing Division. Our license number is available upon request during your tour.</p></div></div>
+        </details>
+        <details class="faq-item">
+          <summary>What ages do you care for?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p>We specialize in infants and toddlers, from 6 weeks through 3 years old, with programs tailored to each stage of early development.</p></div></div>
+        </details>
+        <details class="faq-item">
+          <summary>Is the environment bilingual?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p>Yes. Children are gently exposed to both English and Spanish throughout the day, through songs, stories, and everyday conversation.</p></div></div>
+        </details>
+        <details class="faq-item">
+          <summary>What is your child-to-caregiver ratio?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p>As a family child care home, we intentionally keep group sizes small, in line with California licensing ratios, so every child receives individualized attention and care.</p></div></div>
+        </details>
+        <details class="faq-item">
+          <summary>Do you provide meals and snacks?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p>Yes, we provide home-prepared, nutritious meals and snacks. Please let us know about any allergies or dietary needs during enrollment.</p></div></div>
+        </details>
+        <details class="faq-item">
+          <summary>How do I schedule a tour?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p>Simply fill out the form below or give us a call. We'll find a time for you to visit the home, meet Tamy, and see the space where your child will learn and grow.</p></div></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Get In Touch</p>
+        <h2>Schedule your tour today</h2>
+        <p>We'd love to meet your family and show you around our home.</p>
+      </div>
+      <div class="contact-grid reveal">
+        <div class="contact-info">
+          <h3>Tiny Steps with Tamy</h3>
+          <p>Licensed Family Child Care Home serving Rancho Cordova, California and surrounding communities.</p>
+          <div class="contact-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span><strong>Location</strong><span>Rancho Cordova, CA &middot; exact address shared upon booking</span></span>
+          </div>
+          <div class="contact-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.4-1.4a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.8 2.2z"/></svg>
+            <span><strong>Phone</strong><span>[Add phone number]</span></span>
+          </div>
+          <div class="contact-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <span><strong>Email</strong><span>[Add email address]</span></span>
+          </div>
+          <div class="contact-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+            <span><strong>Hours</strong><span>Monday &ndash; Friday, [Add hours]</span></span>
+          </div>
+        </div>
+
+        <form class="form-card" id="tourForm">
+          <input type="hidden" name="access_key" value="1765ee48-7eac-4555-b0c8-2cc70751694e">
+          <input type="hidden" name="subject" value="New Tour Request - Tiny Steps with Tamy">
+          <input type="hidden" name="from_name" value="Tiny Steps with Tamy Website">
+          <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off">
+          <div class="form-row">
+            <div class="field">
+              <label for="parentName">Your Name <span class="req">*</span></label>
+              <input type="text" id="parentName" name="name" required autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="parentPhone">Phone Number <span class="req">*</span></label>
+              <input type="tel" id="parentPhone" name="phone" required autocomplete="tel">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="parentEmail">Email <span class="req">*</span></label>
+              <input type="email" id="parentEmail" name="email" required autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="childAge">Child's Age</label>
+              <select id="childAge" name="child_age">
+                <option value="">Select one</option>
+                <option>Under 6 months</option>
+                <option>6 &ndash; 18 months</option>
+                <option>18 months &ndash; 2 years</option>
+                <option>2 &ndash; 3 years</option>
+                <option>Expecting</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="tourDate">Preferred Tour Date</label>
+            <input type="date" id="tourDate" name="tour_date">
+            <p class="field-hint" id="tourDateHint">We're open Monday &ndash; Friday for tours.</p>
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Tell us a little about your family and what you're looking for..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="tourSubmitBtn" style="width:100%;">Send Tour Request</button>
+          <p class="form-note">We typically respond within 24 hours. For urgent inquiries, please call directly.</p>
+          <div class="form-success" id="formSuccess">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            Thank you! Your tour request has been sent. We'll get back to you within 24 hours.
+          </div>
+          <div class="form-error" id="formError">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            Something went wrong sending your request. Please try again, or call us directly.
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 3-3 6-1 8s6 2 8-1"/><circle cx="7" cy="15" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>
+          </span>
+          Tiny Steps with Tamy
+        </a>
+        <p>Licensed family child care for infants and toddlers in Rancho Cordova, CA &mdash; where every step is met with love.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#about">About Tamy</a></li>
+          <li><a href="#programs">Programs</a></li>
+          <li><a href="#approach">Our Approach</a></li>
+          <li><a href="#safety">Safety</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Visit</h4>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact">Schedule a Tour</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <ul style="margin-bottom:16px;">
+          <li>[Add phone number]</li>
+          <li>[Add email address]</li>
+          <li>Rancho Cordova, CA</li>
+        </ul>
+        <div class="social-row">
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M14 8.5h1.5V6H14a3 3 0 0 0-3 3v1.5H9.5V13H11v7h2.5v-7H15l.5-2.5H13.5V9a.5.5 0 0 1 .5-.5z"/></svg></a>
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span id="year"></span> Tiny Steps with Tamy. All rights reserved.</span>
+      <span>Licensed Family Child Care Home &middot; California</span>
+    </div>
+  </div>
+</footer>
+
+<button id="backToTop" class="back-to-top" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Header scroll state
+  const header = document.getElementById('siteHeader');
+  const onScroll = () => { header.classList.toggle('scrolled', window.scrollY > 12); };
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', isOpen);
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  }));
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in'));
+  }
+
+  // Stagger children within grids for a nicer entrance
+  document.querySelectorAll('.grid-4, .grid-3, .grid-2, .steps, .timeline').forEach(grid => {
+    [...grid.children].forEach((child, i) => {
+      child.style.transitionDelay = (i * 70) + 'ms';
+    });
+  });
+
+  // Timeline connecting line draws in once the row is visible
+  const timelineEls = document.querySelectorAll('.timeline');
+  if ('IntersectionObserver' in window) {
+    const timelineIO = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          timelineIO.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.25 });
+    timelineEls.forEach(el => timelineIO.observe(el));
+  } else {
+    timelineEls.forEach(el => el.classList.add('in'));
+  }
+
+  // Animated stat counters
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function animateCounters() {
+    document.querySelectorAll('.stat-number').forEach(counter => {
+      const target = parseFloat(counter.dataset.target);
+      const suffix = counter.dataset.suffix || '';
+      if (reduceMotion) {
+        counter.textContent = target + suffix;
+        return;
+      }
+      const duration = 1400;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        counter.textContent = Math.round(target * eased) + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+  const statsBar = document.querySelector('.stats-bar');
+  if (statsBar) {
+    if ('IntersectionObserver' in window) {
+      const statsIO = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            animateCounters();
+            statsIO.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.4 });
+      statsIO.observe(statsBar);
+    } else {
+      animateCounters();
+    }
+  }
+
+  // Social "Contact Us" dropdown
+  const socialToggle = document.getElementById('socialToggle');
+  const socialMenu = document.getElementById('socialMenu');
+  if (socialToggle && socialMenu) {
+    const closeSocialMenu = () => {
+      socialMenu.classList.remove('open');
+      socialMenu.setAttribute('aria-hidden', 'true');
+      socialToggle.setAttribute('aria-expanded', 'false');
+    };
+    const openSocialMenu = () => {
+      socialMenu.classList.add('open');
+      socialMenu.setAttribute('aria-hidden', 'false');
+      socialToggle.setAttribute('aria-expanded', 'true');
+    };
+    socialToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      socialMenu.classList.contains('open') ? closeSocialMenu() : openSocialMenu();
+    });
+    document.addEventListener('click', (e) => {
+      if (!socialMenu.contains(e.target) && e.target !== socialToggle) closeSocialMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSocialMenu();
+    });
+  }
+
+  // Back to top
+  const backToTop = document.getElementById('backToTop');
+  if (backToTop) {
+    const toggleBackToTop = () => backToTop.classList.toggle('show', window.scrollY > 700);
+    toggleBackToTop();
+    window.addEventListener('scroll', toggleBackToTop, { passive: true });
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
+  // Restrict tour date picker: no past dates, no weekends
+  const tourDateInput = document.getElementById('tourDate');
+  const tourDateHint = document.getElementById('tourDateHint');
+  // Add specific closure dates here as 'YYYY-MM-DD' (e.g. '2026-12-25') once confirmed.
+  const CLOSED_DATES = [];
+  if (tourDateInput) {
+    const today = new Date();
+    const localOffsetMs = today.getTimezoneOffset() * 60000;
+    tourDateInput.min = new Date(today.getTime() - localOffsetMs).toISOString().split('T')[0];
+
+    tourDateInput.addEventListener('change', function () {
+      if (!this.value) return;
+      const [y, m, d] = this.value.split('-').map(Number);
+      const selected = new Date(y, m - 1, d);
+      const isWeekend = selected.getDay() === 0 || selected.getDay() === 6;
+      const isClosed = CLOSED_DATES.includes(this.value);
+      if (isWeekend || isClosed) {
+        this.value = '';
+        tourDateHint.textContent = isWeekend
+          ? "We're open Monday – Friday — please choose a weekday."
+          : "We're closed that day — please choose another date.";
+        tourDateHint.classList.add('error');
+      } else {
+        tourDateHint.textContent = "We're open Monday – Friday for tours.";
+        tourDateHint.classList.remove('error');
+      }
+    });
+  }
+
+  // Tour request form -> submits directly to Tamy's inbox via Web3Forms
+  const tourForm = document.getElementById('tourForm');
+  const formSuccess = document.getElementById('formSuccess');
+  const formError = document.getElementById('formError');
+  const tourSubmitBtn = document.getElementById('tourSubmitBtn');
+
+  tourForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    formSuccess.classList.remove('show');
+    formError.classList.remove('show');
+    tourSubmitBtn.disabled = true;
+    tourSubmitBtn.textContent = 'Sending...';
+
+    const payload = Object.fromEntries(new FormData(tourForm).entries());
+
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          tourForm.reset();
+          formSuccess.classList.add('show');
+        } else {
+          formError.classList.add('show');
+        }
+      })
+      .catch(() => {
+        formError.classList.add('show');
+      })
+      .finally(() => {
+        tourSubmitBtn.disabled = false;
+        tourSubmitBtn.textContent = 'Send Tour Request';
+      });
+  });
+</script>
+</body>
+</html>
