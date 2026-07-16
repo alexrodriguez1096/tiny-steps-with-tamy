@@ -100,34 +100,40 @@
     transition:background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
   }
   header.scrolled{ background:rgba(250,246,239,0.92); border-bottom-color:var(--hairline); box-shadow:0 8px 24px -20px rgba(51,47,40,0.35);}
-  .nav-inner{ max-width:1180px; margin:0 auto; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; gap:24px;}
-  .brand{ display:flex; align-items:center; gap:10px; font-family:var(--font-display); font-size:19px; color:var(--charcoal); }
-  .brand-mark{ width:38px; height:38px; border-radius:50%; background:var(--sage-light); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
-  .brand-mark svg{width:20px; height:20px;}
-  .nav-links{ display:flex; align-items:center; gap:34px;}
-  .nav-links a{ font-size:14.5px; font-weight:500; color:var(--charcoal); position:relative; padding:4px 0;}
-  .nav-links a::after{ content:""; position:absolute; left:0; bottom:0; height:1px; width:0; background:var(--sage-dark); transition:width .3s var(--ease);}
-  .nav-links a:hover::after{ width:100%; }
-  .nav-cta{ display:flex; align-items:center; gap:14px; }
-  .nav-cta .btn{ padding:12px 24px; font-size:14px;}
-  .nav-toggle{ display:none; background:none; border:none; width:44px; height:44px; align-items:center; justify-content:center; }
+  header.menu-open{ background:var(--cream); border-bottom-color:var(--hairline); box-shadow:0 8px 24px -20px rgba(51,47,40,0.35);}
+  .nav-inner{ max-width:1180px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .brand{ display:flex; align-items:center; gap:clamp(7px, 0.6vw + 4.5px, 10px); font-family:var(--font-display); font-size:clamp(13px, 0.75vw + 10px, 19px); color:var(--charcoal); min-width:0; }
+  .brand-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .brand-mark{ width:clamp(30px, 1vw + 26px, 38px); height:clamp(30px, 1vw + 26px, 38px); border-radius:50%; background:var(--sage-light); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .brand-mark svg{width:clamp(16px, 0.55vw + 13.5px, 20px); height:clamp(16px, 0.55vw + 13.5px, 20px);}
+  .nav-links{ display:flex; align-items:center; gap:2px;}
+  .nav-links a{ font-size:13.5px; font-weight:600; color:var(--charcoal); padding:8px 8px; border-radius:999px; transition:background .25s var(--ease), color .25s var(--ease); white-space:nowrap;}
+  .nav-links a:hover{ background:var(--sage-light); color:var(--sage-dark); }
+  .nav-cta{ display:flex; align-items:center; gap:8px; }
+  .nav-cta .btn{ padding:10px 16px; font-size:13.5px;}
+  .nav-toggle{ display:none; background:none; border:none; width:44px; height:44px; align-items:center; justify-content:center; flex-shrink:0; }
   .nav-toggle span, .nav-toggle span::before, .nav-toggle span::after{
     content:""; display:block; width:22px; height:2px; background:var(--charcoal); position:relative; transition:transform .3s var(--ease), opacity .3s var(--ease);
   }
   .nav-toggle span::before{ position:absolute; top:-7px; }
   .nav-toggle span::after{ position:absolute; top:7px; }
 
-  @media (max-width:920px){
+  @media (max-width:1200px){
     .nav-links{
-      position:fixed; top:70px; left:0; right:0; background:var(--warm-white);
+      position:absolute; top:100%; left:0; right:0; background:var(--cream);
       flex-direction:column; align-items:flex-start; gap:0; padding:8px 24px 20px;
       border-bottom:1px solid var(--hairline); box-shadow:0 20px 30px -25px rgba(0,0,0,0.2);
       transform:translateY(-12px); opacity:0; pointer-events:none; transition:transform .3s var(--ease), opacity .3s var(--ease);
     }
     .nav-links.open{ transform:translateY(0); opacity:1; pointer-events:auto; }
-    .nav-links a{ width:100%; padding:14px 0; border-bottom:1px solid var(--hairline); }
+    .nav-links a{ width:100%; padding:14px 0; border-bottom:1px solid var(--hairline); border-radius:0; }
+    .nav-links a:hover{ background:none; color:var(--sage-dark); }
     .nav-cta .social-dropdown{ display:none; }
+    .nav-cta{ gap:8px; }
     .nav-toggle{ display:flex; }
+    header:not(.past-hero) .nav-cta > a.btn-primary{ display:none; }
+    .nav-cta > a.btn-primary{ width:44px; height:44px; padding:0; border-radius:50%; gap:0; flex-shrink:0; }
+    .nav-cta > a.btn-primary .btn-label{ display:none; }
   }
 
   /* Hero */
@@ -354,7 +360,7 @@
 
   /* Mobile social row (inside mobile menu) */
   .mobile-social-row{ display:none; gap:12px; padding:18px 0 6px; }
-  @media (max-width:920px){ .mobile-social-row{ display:flex; } }
+  @media (max-width:1200px){ .mobile-social-row{ display:flex; } }
   .mobile-social-row a{
     width:42px; height:42px; border-radius:50%; background:var(--sage-light); color:var(--sage-dark);
     display:flex; align-items:center; justify-content:center; transition:transform .25s var(--ease), background .25s var(--ease);
@@ -431,10 +437,34 @@
   @media (prefers-reduced-motion: reduce){
     .back-to-top{ transition:opacity .01s linear; }
   }
+
+  /* Language toggle (segmented EN / ES control) */
+  .lang-switch{
+    position:relative; display:flex; align-items:center; height:40px; padding:3px; border-radius:999px;
+    border:1px solid rgba(51,47,40,0.16); background:var(--sage-light); flex-shrink:0;
+  }
+  .lang-switch-thumb{
+    position:absolute; top:3px; left:3px; width:calc(50% - 3px); height:calc(100% - 6px);
+    border-radius:999px; background:var(--sage-dark); box-shadow:0 4px 10px -4px rgba(101,122,91,0.5);
+    transition:transform .45s var(--ease);
+  }
+  .lang-switch[data-active="es"] .lang-switch-thumb{ transform:translateX(100%); }
+  .lang-option{
+    position:relative; z-index:1; width:32px; height:100%; border:none; background:none; cursor:pointer;
+    font-family:inherit; font-size:12.5px; font-weight:700; letter-spacing:0.03em; color:var(--charcoal);
+    transition:color .3s var(--ease);
+  }
+  .lang-switch[data-active="en"] #langOptionEn,
+  .lang-switch[data-active="es"] #langOptionEs{ color:var(--warm-white); }
+  .lang-switch:hover{ border-color:rgba(51,47,40,0.3); }
+
+  /* Soft crossfade when swapping languages */
+  body.lang-fade{ opacity:.4; transition:opacity .18s var(--ease); }
+  body{ transition:opacity .22s var(--ease); }
 </style>
 </head>
 <body>
-<a href="#main" class="skip-link">Skip to main content</a>
+<a href="#main" class="skip-link" data-i18n-es="Saltar al contenido principal">Skip to main content</a>
 
 <header id="siteHeader">
   <div class="nav-inner">
@@ -442,14 +472,14 @@
       <span class="brand-mark">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-3 3-3 6-1 8s6 2 8-1"/><circle cx="7" cy="15" r="1.4" fill="currentColor" stroke="none"/><circle cx="13" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>
       </span>
-      Tiny Steps with Tamy
+      <span class="brand-name">Tiny Steps with Tamy</span>
     </a>
     <nav class="nav-links" id="navLinks">
-      <a href="#about">About</a>
-      <a href="#programs">Programs</a>
-      <a href="#approach">Our Approach</a>
-      <a href="#safety">Safety</a>
-      <a href="#faq">FAQ</a>
+      <a href="#about" data-i18n-es="Conoce a Tamy">Meet Tamy</a>
+      <a href="#programs" data-i18n-es="Programas">Programs</a>
+      <a href="#approach" data-i18n-es="Nuestro Enfoque">Our Approach</a>
+      <a href="#safety" data-i18n-es="Seguridad">Safety</a>
+      <a href="#faq" data-i18n-es="Preguntas">FAQ</a>
       <div class="mobile-social-row">
         <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M14 8.5h1.5V6H14a3 3 0 0 0-3 3v1.5H9.5V13H11v7h2.5v-7H15l.5-2.5H13.5V9a.5.5 0 0 1 .5-.5z"/></svg></a>
         <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
@@ -457,28 +487,36 @@
       </div>
     </nav>
     <div class="nav-cta">
+      <div class="lang-switch" id="langSwitch" data-active="en" role="group" aria-label="Language / Idioma">
+        <span class="lang-switch-thumb" aria-hidden="true"></span>
+        <button type="button" class="lang-option" id="langOptionEn" aria-pressed="true">EN</button>
+        <button type="button" class="lang-option" id="langOptionEs" aria-pressed="false">ES</button>
+      </div>
       <div class="social-dropdown">
         <button class="btn btn-ghost" id="socialToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="socialMenu">
-          Contact Us
+          <span data-i18n-es="Contáctanos">Contact Us</span>
           <svg class="social-toggle-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="social-menu" id="socialMenu" role="menu" aria-hidden="true">
           <a href="#" role="menuitem" class="social-menu-item" target="_blank" rel="noopener">
             <span class="icon-tile sage sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M14 8.5h1.5V6H14a3 3 0 0 0-3 3v1.5H9.5V13H11v7h2.5v-7H15l.5-2.5H13.5V9a.5.5 0 0 1 .5-.5z"/></svg></span>
-            <span><strong>Facebook</strong><span>See updates &amp; photos</span></span>
+            <span><strong>Facebook</strong><span data-i18n-es="Ve actualizaciones y fotos">See updates &amp; photos</span></span>
           </a>
           <a href="#" role="menuitem" class="social-menu-item" target="_blank" rel="noopener">
             <span class="icon-tile blue sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></span>
-            <span><strong>Instagram</strong><span>Peek inside our day</span></span>
+            <span><strong>Instagram</strong><span data-i18n-es="Un vistazo a nuestro día">Peek inside our day</span></span>
           </a>
           <a href="#" role="menuitem" class="social-menu-item" target="_blank" rel="noopener">
             <span class="icon-tile beige sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
-            <span><strong>WhatsApp</strong><span>Message us directly</span></span>
+            <span><strong>WhatsApp</strong><span data-i18n-es="Escríbenos directamente">Message us directly</span></span>
           </a>
         </div>
       </div>
-      <a href="#contact" class="btn btn-primary">Schedule a Tour</a>
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span></button>
+      <a href="#contact" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        <span class="btn-label" data-i18n-es="Agendar una Visita">Schedule a Tour</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" data-i18n-es-aria="Alternar menú" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks"><span></span></button>
     </div>
   </div>
 </header>
@@ -492,32 +530,32 @@
     <div class="hero-blob b2"></div>
     <div class="container hero-inner">
       <div class="hero-copy">
-        <p class="eyebrow">Licensed Family Child Care &middot; Rancho Cordova, CA</p>
-        <h1>Where every little step<br>is met with <em>love</em>.</h1>
-        <p class="lead">A warm, home-based child care experience for infants and toddlers &mdash; guided by over 10 years of experience, individualized attention, and a bilingual, Montessori-inspired approach.</p>
+        <p class="eyebrow" data-i18n-es="Cuidado Infantil Familiar con Licencia &middot; Rancho Cordova, CA">Licensed Family Child Care &middot; Rancho Cordova, CA</p>
+        <h1 data-i18n-es="Donde cada pequeño paso<br>se da con <em>amor</em>.">Where every little step<br>is met with <em>love</em>.</h1>
+        <p class="lead" data-i18n-es="Una cálida experiencia de cuidado infantil en un hogar familiar para bebés y niños pequeños &mdash; guiada por más de 10 años de experiencia, atención individualizada y un enfoque bilingüe inspirado en Montessori.">A warm, home-based child care experience for infants and toddlers &mdash; guided by over 10 years of experience, individualized attention, and a bilingual, Montessori-inspired approach.</p>
         <div class="hero-ctas">
           <a href="#contact" class="btn btn-primary">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-            Schedule a Tour
+            <span data-i18n-es="Agendar una Visita">Schedule a Tour</span>
           </a>
-          <a href="#contact" class="btn btn-ghost">Contact Us</a>
+          <a href="#contact" class="btn btn-ghost" data-i18n-es="Contáctanos">Contact Us</a>
         </div>
         <div class="hero-trust">
           <div class="trust-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
-            Licensed &amp; Insured
+            <span data-i18n-es="Con Licencia y Asegurado">Licensed &amp; Insured</span>
           </div>
           <div class="trust-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-            10+ Years Experience
+            <span data-i18n-es="Más de 10 Años de Experiencia">10+ Years Experience</span>
           </div>
           <div class="trust-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 20c0-2.2 1.8-4 4-4s4 1.8 4 4"/></svg>
-            Small Group Sizes
+            <span data-i18n-es="Grupos Pequeños">Small Group Sizes</span>
           </div>
           <div class="trust-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9l-1 3 1 3H4z"/><path d="M4 5v15M13 8h7l-1 3 1 3h-7"/></svg>
-            English &amp; Spanish
+            <span data-i18n-es="Inglés y Español">English &amp; Spanish</span>
           </div>
         </div>
       </div>
@@ -536,11 +574,11 @@
           </div>
           <div class="hero-float f1">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-            <span style="display:block"><strong>Made with Love</strong><span>Every single day</span></span>
+            <span style="display:block"><strong data-i18n-es="Hecho con Amor">Made with Love</strong><span data-i18n-es="Todos los días">Every single day</span></span>
           </div>
           <div class="hero-float f2">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg>
-            <span style="display:block"><strong>Safe Home</strong><span>Licensed &amp; secure</span></span>
+            <span style="display:block"><strong data-i18n-es="Hogar Seguro">Safe Home</strong><span data-i18n-es="Con licencia y seguro">Licensed &amp; secure</span></span>
           </div>
         </div>
       </div>
@@ -553,15 +591,15 @@
       <div class="stats-bar reveal">
         <div class="stat">
           <span class="stat-number" data-target="10" data-suffix="+">0</span>
-          <span class="stat-label">Years of Experience</span>
+          <span class="stat-label" data-i18n-es="Años de Experiencia">Years of Experience</span>
         </div>
         <div class="stat">
           <span class="stat-number" data-target="2" data-suffix="">0</span>
-          <span class="stat-label">Languages Spoken Daily</span>
+          <span class="stat-label" data-i18n-es="Idiomas Hablados a Diario">Languages Spoken Daily</span>
         </div>
         <div class="stat">
           <span class="stat-number" data-target="100" data-suffix="%">0</span>
-          <span class="stat-label">Licensed &amp; Background-Checked</span>
+          <span class="stat-label" data-i18n-es="Con Licencia y Antecedentes Verificados">Licensed &amp; Background-Checked</span>
         </div>
       </div>
     </div>
@@ -571,38 +609,38 @@
   <section class="why" id="why">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow" style="justify-content:center; display:inline-flex;">The Difference</p>
-        <h2>Not a daycare center.<br>A second home.</h2>
-        <p>Tiny Steps with Tamy is a small, licensed family child care home &mdash; where your child is known by name, not by number.</p>
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;" data-i18n-es="La Diferencia">The Difference</p>
+        <h2 data-i18n-es="No es una guardería.<br>Es un segundo hogar.">Not a daycare center.<br>A second home.</h2>
+        <p data-i18n-es="Tiny Steps with Tamy es un pequeño hogar de cuidado infantil familiar con licencia, donde a tu hijo lo conocen por su nombre, no por un número.">Tiny Steps with Tamy is a small, licensed family child care home &mdash; where your child is known by name, not by number.</p>
       </div>
       <div class="grid-4">
         <div class="card reveal">
           <div class="icon-tile sage">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5M14.5 20c0-2.2 1.8-4 4-4s4 1.8 4 4"/></svg>
           </div>
-          <h3>Small Class Sizes</h3>
-          <p>A limited number of children means more one-on-one time, closer bonds, and better care for every little one.</p>
+          <h3 data-i18n-es="Grupos Reducidos">Small Class Sizes</h3>
+          <p data-i18n-es="Un número limitado de niños significa más tiempo individual, vínculos más cercanos y mejor cuidado para cada pequeño.">A limited number of children means more one-on-one time, closer bonds, and better care for every little one.</p>
         </div>
         <div class="card reveal">
           <div class="icon-tile blue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
           </div>
-          <h3>Individual Attention</h3>
-          <p>Every child's pace, needs, and personality are seen and honored &mdash; never rushed, never overlooked.</p>
+          <h3 data-i18n-es="Atención Individual">Individual Attention</h3>
+          <p data-i18n-es="El ritmo, las necesidades y la personalidad de cada niño son vistos y respetados &mdash; nunca apresurados, nunca pasados por alto.">Every child's pace, needs, and personality are seen and honored &mdash; never rushed, never overlooked.</p>
         </div>
         <div class="card reveal">
           <div class="icon-tile beige">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h4v-6h2v6h4a1 1 0 0 0 1-1v-9"/></svg>
           </div>
-          <h3>A Real Home Environment</h3>
-          <p>Warm, calm, and familiar &mdash; children thrive in a real home setting instead of an institutional classroom.</p>
+          <h3 data-i18n-es="Un Verdadero Ambiente de Hogar">A Real Home Environment</h3>
+          <p data-i18n-es="Cálido, tranquilo y familiar &mdash; los niños prosperan en un verdadero hogar en lugar de un salón institucional.">Warm, calm, and familiar &mdash; children thrive in a real home setting instead of an institutional classroom.</p>
         </div>
         <div class="card reveal">
           <div class="icon-tile sage">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9l-1 3 1 3H4z"/><path d="M4 5v15M13 8h7l-1 3 1 3h-7"/></svg>
           </div>
-          <h3>Bilingual Care</h3>
-          <p>Children are gently immersed in both English and Spanish throughout their day, building an early love of language.</p>
+          <h3 data-i18n-es="Cuidado Bilingüe">Bilingual Care</h3>
+          <p data-i18n-es="Los niños se sumergen suavemente en inglés y español durante todo el día, cultivando desde temprano el amor por el idioma.">Children are gently immersed in both English and Spanish throughout their day, building an early love of language.</p>
         </div>
       </div>
     </div>
@@ -613,21 +651,21 @@
     <div class="container about-grid">
       <div class="about-photo reveal">
         <div class="monogram">T</div>
-        <div class="caption">Photo of Tamy &amp; the home coming soon</div>
+        <div class="caption" data-i18n-es="Foto de Tamy y el hogar próximamente">Photo of Tamy &amp; the home coming soon</div>
       </div>
       <div class="reveal">
-        <p class="eyebrow">Meet Your Caregiver</p>
-        <h2 style="font-size:clamp(28px,4vw,40px); margin-bottom:20px;">Hi, I'm Tamy.</h2>
-        <p style="color:var(--muted); font-size:16.5px; margin-bottom:6px;">For over 10 years, I've had the privilege of caring for infants and toddlers as they take their very first steps &mdash; literally and figuratively. Tiny Steps with Tamy was born from a simple belief: every child deserves to be cared for like family.</p>
-        <div class="quote">
+        <p class="eyebrow" data-i18n-es="Conoce a tu Cuidadora">Meet Your Caregiver</p>
+        <h2 style="font-size:clamp(28px,4vw,40px); margin-bottom:20px;" data-i18n-es="Hola, soy Tamy.">Hi, I'm Tamy.</h2>
+        <p style="color:var(--muted); font-size:16.5px; margin-bottom:6px;" data-i18n-es="Durante más de 10 años, he tenido el privilegio de cuidar a bebés y niños pequeños mientras dan sus primeros pasos &mdash; literal y figurativamente. Tiny Steps with Tamy nació de una creencia simple: cada niño merece ser cuidado como familia.">For over 10 years, I've had the privilege of caring for infants and toddlers as they take their very first steps &mdash; literally and figuratively. Tiny Steps with Tamy was born from a simple belief: every child deserves to be cared for like family.</p>
+        <div class="quote" data-i18n-es="Mi meta es ayudar a cada niño a dar sus primeros pasos &mdash; con amor, aprendizaje, paciencia y seguridad.<span>&mdash; Tamy, Fundadora y Cuidadora Principal</span>">
           My goal is to help every child take their very first steps &mdash; through love, learning, patience, and safety.
           <span>&mdash; Tamy, Founder &amp; Lead Caregiver</span>
         </div>
         <div class="about-badges">
-          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> 10+ Years Experience</span>
-          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> CPR &amp; First Aid Certified</span>
-          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Background Checked</span>
-          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Bilingual: English &amp; Spanish</span>
+          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Más de 10 Años de Experiencia">10+ Years Experience</span></span>
+          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Certificada en RCP y Primeros Auxilios">CPR &amp; First Aid Certified</span></span>
+          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Antecedentes Verificados">Background Checked</span></span>
+          <span class="badge-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Bilingüe: Inglés y Español">Bilingual: English &amp; Spanish</span></span>
         </div>
       </div>
     </div>
@@ -637,35 +675,35 @@
   <section id="programs" style="background:var(--warm-white);">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Programs</p>
-        <h2>Care built around your child's age &amp; stage</h2>
-        <p>Two dedicated programs, each thoughtfully designed for the developmental needs of infants and toddlers.</p>
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;" data-i18n-es="Programas">Programs</p>
+        <h2 data-i18n-es="Cuidado diseñado según la edad y etapa de tu hijo">Care built around your child's age &amp; stage</h2>
+        <p data-i18n-es="Dos programas dedicados, cada uno diseñado cuidadosamente para las necesidades de desarrollo de bebés y niños pequeños.">Two dedicated programs, each thoughtfully designed for the developmental needs of infants and toddlers.</p>
       </div>
       <div class="grid-2">
         <div class="program-card reveal">
           <div class="icon-tile sage">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
           </div>
-          <span class="age">6 Weeks &ndash; 18 Months</span>
-          <h3>Infant Care</h3>
+          <span class="age" data-i18n-es="6 Semanas &ndash; 18 Meses">6 Weeks &ndash; 18 Months</span>
+          <h3 data-i18n-es="Cuidado de Bebés">Infant Care</h3>
           <ul class="program-list">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Individualized feeding &amp; sleep schedules</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Gentle sensory &amp; tummy-time activities</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Daily reports on naps, meals &amp; milestones</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Soft, secure, low-stimulation environment</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Horarios individualizados de alimentación y sueño">Individualized feeding &amp; sleep schedules</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Actividades sensoriales suaves y tiempo boca abajo">Gentle sensory &amp; tummy-time activities</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Reportes diarios sobre siestas, comidas y logros">Daily reports on naps, meals &amp; milestones</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Ambiente suave, seguro y de baja estimulación">Soft, secure, low-stimulation environment</span></li>
           </ul>
         </div>
         <div class="program-card reveal">
           <div class="icon-tile blue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
           </div>
-          <span class="age">18 Months &ndash; 3 Years</span>
-          <h3>Toddler Care</h3>
+          <span class="age" data-i18n-es="18 Meses &ndash; 3 Años">18 Months &ndash; 3 Years</span>
+          <h3 data-i18n-es="Cuidado de Niños Pequeños">Toddler Care</h3>
           <ul class="program-list">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Montessori-inspired learning activities</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Bilingual songs, stories &amp; conversation</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Potty-training support &amp; independence skills</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> Outdoor play &amp; gross-motor development</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Actividades de aprendizaje inspiradas en Montessori">Montessori-inspired learning activities</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Canciones, cuentos y conversación bilingües">Bilingual songs, stories &amp; conversation</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Apoyo para dejar el pañal y habilidades de independencia">Potty-training support &amp; independence skills</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg> <span data-i18n-es="Juego al aire libre y desarrollo motor">Outdoor play &amp; gross-motor development</span></li>
           </ul>
         </div>
       </div>
@@ -676,40 +714,40 @@
   <section id="approach">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Our Approach</p>
-        <h2>A day rooted in love &amp; learning</h2>
-        <p>A gentle, predictable rhythm helps little ones feel safe, secure, and ready to explore.</p>
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;" data-i18n-es="Nuestro Enfoque">Our Approach</p>
+        <h2 data-i18n-es="Un día basado en el amor y el aprendizaje">A day rooted in love &amp; learning</h2>
+        <p data-i18n-es="Un ritmo suave y predecible ayuda a los pequeños a sentirse seguros, protegidos y listos para explorar.">A gentle, predictable rhythm helps little ones feel safe, secure, and ready to explore.</p>
       </div>
       <div class="timeline">
         <div class="tl-item reveal">
           <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-6M14 20l6-6M9 14l6-6"/></svg></div>
-          <h4>Arrival &amp; Free Play</h4>
-          <p>Warm welcome, free exploration</p>
+          <h4 data-i18n-es="Llegada y Juego Libre">Arrival &amp; Free Play</h4>
+          <p data-i18n-es="Bienvenida cálida, exploración libre">Warm welcome, free exploration</p>
         </div>
         <div class="tl-item reveal">
           <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V6a2 2 0 0 1 2-2h9l5 5v10.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 8h5M8 12h8M8 16h6"/></svg></div>
-          <h4>Learning Circle</h4>
-          <p>Bilingual songs &amp; stories</p>
+          <h4 data-i18n-es="Círculo de Aprendizaje">Learning Circle</h4>
+          <p data-i18n-es="Canciones y cuentos bilingües">Bilingual songs &amp; stories</p>
         </div>
         <div class="tl-item reveal">
           <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16M6 11V7a6 6 0 0 1 12 0v4"/></svg></div>
-          <h4>Snack Time</h4>
-          <p>Nutritious, home-prepared food</p>
+          <h4 data-i18n-es="Hora de la Merienda">Snack Time</h4>
+          <p data-i18n-es="Comida nutritiva preparada en casa">Nutritious, home-prepared food</p>
         </div>
         <div class="tl-item reveal">
           <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></div>
-          <h4>Outdoor Time</h4>
-          <p>Fresh air &amp; active play</p>
+          <h4 data-i18n-es="Tiempo al Aire Libre">Outdoor Time</h4>
+          <p data-i18n-es="Aire fresco y juego activo">Fresh air &amp; active play</p>
         </div>
         <div class="tl-item reveal">
           <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
-          <h4>Quiet &amp; Nap</h4>
-          <p>Restful, individualized sleep</p>
+          <h4 data-i18n-es="Siesta y Descanso">Quiet &amp; Nap</h4>
+          <p data-i18n-es="Sueño reparador e individualizado">Restful, individualized sleep</p>
         </div>
         <div class="tl-item reveal">
           <div class="tl-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
-          <h4>Pickup &amp; Recap</h4>
-          <p>A loving goodbye &amp; daily update</p>
+          <h4 data-i18n-es="Recogida y Resumen">Pickup &amp; Recap</h4>
+          <p data-i18n-es="Una despedida cariñosa y actualización diaria">A loving goodbye &amp; daily update</p>
         </div>
       </div>
     </div>
@@ -719,30 +757,30 @@
   <section class="safety" id="safety">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow" style="justify-content:center; display:inline-flex; color:#B9CBAE;">Health &amp; Safety</p>
-        <h2>Your child's safety is our foundation</h2>
-        <p>Every detail of our home &mdash; and our practices &mdash; is designed around your peace of mind.</p>
+        <p class="eyebrow" style="justify-content:center; display:inline-flex; color:#B9CBAE;" data-i18n-es="Salud y Seguridad">Health &amp; Safety</p>
+        <h2 data-i18n-es="La seguridad de tu hijo es nuestro fundamento">Your child's safety is our foundation</h2>
+        <p data-i18n-es="Cada detalle de nuestro hogar &mdash; y de nuestras prácticas &mdash; está diseñado pensando en tu tranquilidad.">Every detail of our home &mdash; and our practices &mdash; is designed around your peace of mind.</p>
       </div>
       <div class="grid-4">
         <div class="safety-card reveal">
           <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/></svg></div>
-          <h3>Licensed Home</h3>
-          <p>Licensed by the California Department of Social Services, Community Care Licensing Division.</p>
+          <h3 data-i18n-es="Hogar con Licencia">Licensed Home</h3>
+          <p data-i18n-es="Con licencia del Departamento de Servicios Sociales de California, División de Licencias de Cuidado Comunitario.">Licensed by the California Department of Social Services, Community Care Licensing Division.</p>
         </div>
         <div class="safety-card reveal">
           <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
-          <h3>Background Checked</h3>
-          <p>Fingerprinted, cleared, and CPR &amp; First Aid certified for infants and toddlers.</p>
+          <h3 data-i18n-es="Antecedentes Verificados">Background Checked</h3>
+          <p data-i18n-es="Huellas dactilares verificadas, con autorización, y certificada en RCP y Primeros Auxilios para bebés y niños pequeños.">Fingerprinted, cleared, and CPR &amp; First Aid certified for infants and toddlers.</p>
         </div>
         <div class="safety-card reveal">
           <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9a1 1 0 0 0 1 1h4v-6h2v6h4a1 1 0 0 0 1-1v-9"/></svg></div>
-          <h3>Secure Environment</h3>
-          <p>Childproofed home, secure entry, and constant supervision at every hour of the day.</p>
+          <h3 data-i18n-es="Ambiente Seguro">Secure Environment</h3>
+          <p data-i18n-es="Hogar a prueba de niños, entrada segura y supervisión constante en todo momento.">Childproofed home, secure entry, and constant supervision at every hour of the day.</p>
         </div>
         <div class="safety-card reveal">
           <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.5 5 5.5.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.5-.7z"/></svg></div>
-          <h3>Health Protocols</h3>
-          <p>Daily sanitation, healthy-meal standards, and clear illness policies to protect every child.</p>
+          <h3 data-i18n-es="Protocolos de Salud">Health Protocols</h3>
+          <p data-i18n-es="Higiene diaria, estándares de alimentación saludable y políticas claras sobre enfermedades para proteger a cada niño.">Daily sanitation, healthy-meal standards, and clear illness policies to protect every child.</p>
         </div>
       </div>
     </div>
@@ -752,25 +790,25 @@
   <section id="tour">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Getting Started</p>
-        <h2>Enrolling is simple</h2>
-        <p>Three easy steps between where you are now, and your child's new home away from home.</p>
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;" data-i18n-es="Cómo Empezar">Getting Started</p>
+        <h2 data-i18n-es="Inscribirse es sencillo">Enrolling is simple</h2>
+        <p data-i18n-es="Tres pasos sencillos entre donde estás ahora y el nuevo hogar lejos de casa de tu hijo.">Three easy steps between where you are now, and your child's new home away from home.</p>
       </div>
       <div class="steps reveal">
         <div class="step">
           <span class="step-num">1</span>
-          <h3>Schedule a Tour</h3>
-          <p>Reach out through the form below or by phone to find a time that works for your family.</p>
+          <h3 data-i18n-es="Agendar una Visita">Schedule a Tour</h3>
+          <p data-i18n-es="Comunícate a través del formulario a continuación o por teléfono para encontrar un horario que funcione para tu familia.">Reach out through the form below or by phone to find a time that works for your family.</p>
         </div>
         <div class="step">
           <span class="step-num">2</span>
-          <h3>Meet Tamy &amp; Visit</h3>
-          <p>Tour the home, meet Tamy in person, and ask every question on your mind.</p>
+          <h3 data-i18n-es="Conoce a Tamy y Visita">Meet Tamy &amp; Visit</h3>
+          <p data-i18n-es="Recorre el hogar, conoce a Tamy en persona y haz todas las preguntas que tengas.">Tour the home, meet Tamy in person, and ask every question on your mind.</p>
         </div>
         <div class="step">
           <span class="step-num">3</span>
-          <h3>Enroll with Confidence</h3>
-          <p>Complete enrollment paperwork and welcome your little one to their new home away from home.</p>
+          <h3 data-i18n-es="Inscríbete con Confianza">Enroll with Confidence</h3>
+          <p data-i18n-es="Completa el papeleo de inscripción y da la bienvenida a tu pequeño a su nuevo hogar lejos de casa.">Complete enrollment paperwork and welcome your little one to their new home away from home.</p>
         </div>
       </div>
     </div>
@@ -780,33 +818,33 @@
   <section id="faq" style="background:var(--warm-white);">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Questions</p>
-        <h2>Frequently asked questions</h2>
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;" data-i18n-es="Preguntas">Questions</p>
+        <h2 data-i18n-es="Preguntas frecuentes">Frequently asked questions</h2>
       </div>
       <div class="faq-list reveal">
         <details class="faq-item" open>
-          <summary>Is Tiny Steps with Tamy licensed?<span class="faq-plus"></span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p>Yes. Tiny Steps with Tamy is a licensed Family Child Care Home, regulated by the California Department of Social Services, Community Care Licensing Division. Our license number is available upon request during your tour.</p></div></div>
+          <summary data-i18n-es="¿Tiny Steps with Tamy tiene licencia?<span class=&quot;faq-plus&quot;></span>">Is Tiny Steps with Tamy licensed?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p data-i18n-es="Sí. Tiny Steps with Tamy es un Hogar de Cuidado Infantil Familiar con licencia, regulado por el Departamento de Servicios Sociales de California, División de Licencias de Cuidado Comunitario. Nuestro número de licencia está disponible si lo solicitas durante tu visita.">Yes. Tiny Steps with Tamy is a licensed Family Child Care Home, regulated by the California Department of Social Services, Community Care Licensing Division. Our license number is available upon request during your tour.</p></div></div>
         </details>
         <details class="faq-item">
-          <summary>What ages do you care for?<span class="faq-plus"></span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p>We specialize in infants and toddlers, from 6 weeks through 3 years old, with programs tailored to each stage of early development.</p></div></div>
+          <summary data-i18n-es="¿Qué edades atienden?<span class=&quot;faq-plus&quot;></span>">What ages do you care for?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p data-i18n-es="Nos especializamos en bebés y niños pequeños, desde las 6 semanas hasta los 3 años, con programas adaptados a cada etapa del desarrollo temprano.">We specialize in infants and toddlers, from 6 weeks through 3 years old, with programs tailored to each stage of early development.</p></div></div>
         </details>
         <details class="faq-item">
-          <summary>Is the environment bilingual?<span class="faq-plus"></span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p>Yes. Children are gently exposed to both English and Spanish throughout the day, through songs, stories, and everyday conversation.</p></div></div>
+          <summary data-i18n-es="¿El ambiente es bilingüe?<span class=&quot;faq-plus&quot;></span>">Is the environment bilingual?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p data-i18n-es="Sí. Los niños están expuestos suavemente al inglés y al español durante todo el día, a través de canciones, cuentos y conversación cotidiana.">Yes. Children are gently exposed to both English and Spanish throughout the day, through songs, stories, and everyday conversation.</p></div></div>
         </details>
         <details class="faq-item">
-          <summary>What is your child-to-caregiver ratio?<span class="faq-plus"></span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p>As a family child care home, we intentionally keep group sizes small, in line with California licensing ratios, so every child receives individualized attention and care.</p></div></div>
+          <summary data-i18n-es="¿Cuál es su proporción de niños por cuidadora?<span class=&quot;faq-plus&quot;></span>">What is your child-to-caregiver ratio?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p data-i18n-es="Como hogar de cuidado infantil familiar, mantenemos intencionalmente grupos pequeños, conforme a las proporciones de licencia de California, para que cada niño reciba atención y cuidado individualizado.">As a family child care home, we intentionally keep group sizes small, in line with California licensing ratios, so every child receives individualized attention and care.</p></div></div>
         </details>
         <details class="faq-item">
-          <summary>Do you provide meals and snacks?<span class="faq-plus"></span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p>Yes, we provide home-prepared, nutritious meals and snacks. Please let us know about any allergies or dietary needs during enrollment.</p></div></div>
+          <summary data-i18n-es="¿Proveen comidas y meriendas?<span class=&quot;faq-plus&quot;></span>">Do you provide meals and snacks?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p data-i18n-es="Sí, proporcionamos comidas y meriendas nutritivas preparadas en casa. Por favor infórmanos sobre cualquier alergia o necesidad alimenticia durante la inscripción.">Yes, we provide home-prepared, nutritious meals and snacks. Please let us know about any allergies or dietary needs during enrollment.</p></div></div>
         </details>
         <details class="faq-item">
-          <summary>How do I schedule a tour?<span class="faq-plus"></span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p>Simply fill out the form below or give us a call. We'll find a time for you to visit the home, meet Tamy, and see the space where your child will learn and grow.</p></div></div>
+          <summary data-i18n-es="¿Cómo agendo una visita?<span class=&quot;faq-plus&quot;></span>">How do I schedule a tour?<span class="faq-plus"></span></summary>
+          <div class="faq-body"><div class="faq-body-inner"><p data-i18n-es="Simplemente completa el formulario a continuación o llámanos. Encontraremos un horario para que visites el hogar, conozcas a Tamy y veas el espacio donde tu hijo aprenderá y crecerá.">Simply fill out the form below or give us a call. We'll find a time for you to visit the home, meet Tamy, and see the space where your child will learn and grow.</p></div></div>
         </details>
       </div>
     </div>
@@ -816,29 +854,29 @@
   <section class="contact" id="contact">
     <div class="container">
       <div class="section-head reveal">
-        <p class="eyebrow" style="justify-content:center; display:inline-flex;">Get In Touch</p>
-        <h2>Schedule your tour today</h2>
-        <p>We'd love to meet your family and show you around our home.</p>
+        <p class="eyebrow" style="justify-content:center; display:inline-flex;" data-i18n-es="Ponte en Contacto">Get In Touch</p>
+        <h2 data-i18n-es="Agenda tu visita hoy">Schedule your tour today</h2>
+        <p data-i18n-es="Nos encantaría conocer a tu familia y mostrarte nuestro hogar.">We'd love to meet your family and show you around our home.</p>
       </div>
       <div class="contact-grid reveal">
         <div class="contact-info">
           <h3>Tiny Steps with Tamy</h3>
-          <p>Licensed Family Child Care Home serving Rancho Cordova, California and surrounding communities.</p>
+          <p data-i18n-es="Hogar de Cuidado Infantil Familiar con licencia, sirviendo a Rancho Cordova, California y comunidades cercanas.">Licensed Family Child Care Home serving Rancho Cordova, California and surrounding communities.</p>
           <div class="contact-row">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span><strong>Location</strong><span>Rancho Cordova, CA &middot; exact address shared upon booking</span></span>
+            <span><strong data-i18n-es="Ubicación">Location</strong><span data-i18n-es="Rancho Cordova, CA &middot; la dirección exacta se comparte al agendar">Rancho Cordova, CA &middot; exact address shared upon booking</span></span>
           </div>
           <div class="contact-row">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.4-1.4a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.8 2.2z"/></svg>
-            <span><strong>Phone</strong><span>[Add phone number]</span></span>
+            <span><strong data-i18n-es="Teléfono">Phone</strong><span data-i18n-es="[Agregar número de teléfono]">[Add phone number]</span></span>
           </div>
           <div class="contact-row">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-            <span><strong>Email</strong><span>[Add email address]</span></span>
+            <span><strong data-i18n-es="Correo Electrónico">Email</strong><span data-i18n-es="[Agregar correo electrónico]">[Add email address]</span></span>
           </div>
           <div class="contact-row">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-            <span><strong>Hours</strong><span>Monday &ndash; Friday, [Add hours]</span></span>
+            <span><strong data-i18n-es="Horario">Hours</strong><span data-i18n-es="Lunes &ndash; Viernes, [Agregar horario]">Monday &ndash; Friday, [Add hours]</span></span>
           </div>
         </div>
 
@@ -849,49 +887,49 @@
           <input type="checkbox" name="botcheck" style="display:none;" tabindex="-1" autocomplete="off">
           <div class="form-row">
             <div class="field">
-              <label for="parentName">Your Name <span class="req">*</span></label>
+              <label for="parentName" data-i18n-es="Tu Nombre <span class=&quot;req&quot;>*</span>">Your Name <span class="req">*</span></label>
               <input type="text" id="parentName" name="name" required autocomplete="name">
             </div>
             <div class="field">
-              <label for="parentPhone">Phone Number <span class="req">*</span></label>
+              <label for="parentPhone" data-i18n-es="Número de Teléfono <span class=&quot;req&quot;>*</span>">Phone Number <span class="req">*</span></label>
               <input type="tel" id="parentPhone" name="phone" required autocomplete="tel">
             </div>
           </div>
           <div class="form-row">
             <div class="field">
-              <label for="parentEmail">Email <span class="req">*</span></label>
+              <label for="parentEmail" data-i18n-es="Correo Electrónico <span class=&quot;req&quot;>*</span>">Email <span class="req">*</span></label>
               <input type="email" id="parentEmail" name="email" required autocomplete="email">
             </div>
             <div class="field">
-              <label for="childAge">Child's Age</label>
+              <label for="childAge" data-i18n-es="Edad del Niño/a">Child's Age</label>
               <select id="childAge" name="child_age">
-                <option value="">Select one</option>
-                <option>Under 6 months</option>
-                <option>6 &ndash; 18 months</option>
-                <option>18 months &ndash; 2 years</option>
-                <option>2 &ndash; 3 years</option>
-                <option>Expecting</option>
+                <option value="" data-i18n-es="Selecciona una opción">Select one</option>
+                <option data-i18n-es="Menos de 6 meses">Under 6 months</option>
+                <option data-i18n-es="6 &ndash; 18 meses">6 &ndash; 18 months</option>
+                <option data-i18n-es="18 meses &ndash; 2 años">18 months &ndash; 2 years</option>
+                <option data-i18n-es="2 &ndash; 3 años">2 &ndash; 3 years</option>
+                <option data-i18n-es="Esperando un bebé">Expecting</option>
               </select>
             </div>
           </div>
           <div class="field">
-            <label for="tourDate">Preferred Tour Date</label>
+            <label for="tourDate" data-i18n-es="Fecha Preferida para la Visita">Preferred Tour Date</label>
             <input type="date" id="tourDate" name="tour_date">
-            <p class="field-hint" id="tourDateHint">We're open Monday &ndash; Friday for tours.</p>
+            <p class="field-hint" id="tourDateHint" data-i18n-es="Abrimos de lunes a viernes para visitas.">We're open Monday &ndash; Friday for tours.</p>
           </div>
           <div class="field">
-            <label for="message">Message</label>
-            <textarea id="message" name="message" placeholder="Tell us a little about your family and what you're looking for..."></textarea>
+            <label for="message" data-i18n-es="Mensaje">Message</label>
+            <textarea id="message" name="message" placeholder="Tell us a little about your family and what you're looking for..." data-i18n-es-placeholder="Cuéntanos un poco sobre tu familia y lo que buscas..."></textarea>
           </div>
-          <button type="submit" class="btn btn-primary" id="tourSubmitBtn" style="width:100%;">Send Tour Request</button>
-          <p class="form-note">We typically respond within 24 hours. For urgent inquiries, please call directly.</p>
+          <button type="submit" class="btn btn-primary" id="tourSubmitBtn" style="width:100%;" data-i18n-es="Enviar Solicitud de Visita">Send Tour Request</button>
+          <p class="form-note" data-i18n-es="Normalmente respondemos dentro de 24 horas. Para consultas urgentes, por favor llama directamente.">We typically respond within 24 hours. For urgent inquiries, please call directly.</p>
           <div class="form-success" id="formSuccess">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-            Thank you! Your tour request has been sent. We'll get back to you within 24 hours.
+            <span data-i18n-es="¡Gracias! Tu solicitud de visita ha sido enviada. Nos pondremos en contacto contigo dentro de 24 horas.">Thank you! Your tour request has been sent. We'll get back to you within 24 hours.</span>
           </div>
           <div class="form-error" id="formError">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-            Something went wrong sending your request. Please try again, or call us directly.
+            <span data-i18n-es="Hubo un problema al enviar tu solicitud. Por favor intenta de nuevo o llámanos directamente.">Something went wrong sending your request. Please try again, or call us directly.</span>
           </div>
         </form>
       </div>
@@ -910,30 +948,30 @@
           </span>
           Tiny Steps with Tamy
         </a>
-        <p>Licensed family child care for infants and toddlers in Rancho Cordova, CA &mdash; where every step is met with love.</p>
+        <p data-i18n-es="Cuidado infantil familiar con licencia para bebés y niños pequeños en Rancho Cordova, CA &mdash; donde cada paso se da con amor.">Licensed family child care for infants and toddlers in Rancho Cordova, CA &mdash; where every step is met with love.</p>
       </div>
       <div class="footer-col">
-        <h4>Explore</h4>
+        <h4 data-i18n-es="Explorar">Explore</h4>
         <ul>
-          <li><a href="#about">About Tamy</a></li>
-          <li><a href="#programs">Programs</a></li>
-          <li><a href="#approach">Our Approach</a></li>
-          <li><a href="#safety">Safety</a></li>
+          <li><a href="#about" data-i18n-es="Conoce a Tamy">Meet Tamy</a></li>
+          <li><a href="#programs" data-i18n-es="Programas">Programs</a></li>
+          <li><a href="#approach" data-i18n-es="Nuestro Enfoque">Our Approach</a></li>
+          <li><a href="#safety" data-i18n-es="Seguridad">Safety</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Visit</h4>
+        <h4 data-i18n-es="Visítanos">Visit</h4>
         <ul>
-          <li><a href="#faq">FAQ</a></li>
-          <li><a href="#contact">Schedule a Tour</a></li>
-          <li><a href="#contact">Contact Us</a></li>
+          <li><a href="#faq" data-i18n-es="Preguntas Frecuentes">FAQ</a></li>
+          <li><a href="#contact" data-i18n-es="Agendar una Visita">Schedule a Tour</a></li>
+          <li><a href="#contact" data-i18n-es="Contáctanos">Contact Us</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h4>Connect</h4>
+        <h4 data-i18n-es="Conecta">Connect</h4>
         <ul style="margin-bottom:16px;">
-          <li>[Add phone number]</li>
-          <li>[Add email address]</li>
+          <li data-i18n-es="[Agregar número de teléfono]">[Add phone number]</li>
+          <li data-i18n-es="[Agregar correo electrónico]">[Add email address]</li>
           <li>Rancho Cordova, CA</li>
         </ul>
         <div class="social-row">
@@ -944,22 +982,88 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>&copy; <span id="year"></span> Tiny Steps with Tamy. All rights reserved.</span>
-      <span>Licensed Family Child Care Home &middot; California</span>
+      <span>&copy; <span id="year"></span> <span data-i18n-es="Tiny Steps with Tamy. Todos los derechos reservados.">Tiny Steps with Tamy. All rights reserved.</span></span>
+      <span data-i18n-es="Hogar de Cuidado Infantil Familiar con Licencia &middot; California">Licensed Family Child Care Home &middot; California</span>
     </div>
   </div>
 </footer>
 
-<button id="backToTop" class="back-to-top" aria-label="Back to top">
+<button id="backToTop" class="back-to-top" data-i18n-es-aria="Volver arriba" aria-label="Back to top">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
 </button>
 
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Language toggle (English / Spanish)
+  const EN_TITLE = document.title;
+  const ES_TITLE = 'Tiny Steps with Tamy | Cuidado Infantil Familiar con Licencia en Rancho Cordova, CA';
+  const metaDescEl = document.querySelector('meta[name="description"]');
+  const EN_DESC = metaDescEl.getAttribute('content');
+  const ES_DESC = 'Tiny Steps with Tamy es un hogar de cuidado infantil familiar con licencia y bilingüe en Rancho Cordova, CA, que ofrece cuidado individualizado y con amor para bebés y niños pequeños.';
+
+  document.querySelectorAll('[data-i18n-es]').forEach(el => { el.dataset.i18nEn = el.innerHTML; });
+  document.querySelectorAll('[data-i18n-es-placeholder]').forEach(el => { el.dataset.i18nEnPlaceholder = el.getAttribute('placeholder'); });
+  document.querySelectorAll('[data-i18n-es-aria]').forEach(el => { el.dataset.i18nEnAria = el.getAttribute('aria-label'); });
+
+  let currentLang = localStorage.getItem('tswt-lang') === 'es' ? 'es' : 'en';
+  function t(en, es) { return currentLang === 'es' ? es : en; }
+
+  const langSwitch = document.getElementById('langSwitch');
+  const langOptionEn = document.getElementById('langOptionEn');
+  const langOptionEs = document.getElementById('langOptionEs');
+
+  function applyLanguage(lang, options) {
+    const skipFade = (options && options.skipFade) || reduceMotion;
+
+    const swap = () => {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      localStorage.setItem('tswt-lang', lang);
+
+      document.querySelectorAll('[data-i18n-es]').forEach(el => {
+        el.innerHTML = lang === 'es' ? el.dataset.i18nEs : el.dataset.i18nEn;
+      });
+      document.querySelectorAll('[data-i18n-es-placeholder]').forEach(el => {
+        el.setAttribute('placeholder', lang === 'es' ? el.dataset.i18nEsPlaceholder : el.dataset.i18nEnPlaceholder);
+      });
+      document.querySelectorAll('[data-i18n-es-aria]').forEach(el => {
+        el.setAttribute('aria-label', lang === 'es' ? el.dataset.i18nEsAria : el.dataset.i18nEnAria);
+      });
+
+      document.title = lang === 'es' ? ES_TITLE : EN_TITLE;
+      metaDescEl.setAttribute('content', lang === 'es' ? ES_DESC : EN_DESC);
+
+      langSwitch.dataset.active = lang;
+      langOptionEn.setAttribute('aria-pressed', String(lang === 'en'));
+      langOptionEs.setAttribute('aria-pressed', String(lang === 'es'));
+    };
+
+    if (skipFade) {
+      swap();
+      return;
+    }
+    document.body.classList.add('lang-fade');
+    window.setTimeout(() => {
+      swap();
+      document.body.classList.remove('lang-fade');
+    }, 180);
+  }
+
+  applyLanguage(currentLang, { skipFade: true });
+  langOptionEn.addEventListener('click', () => { if (currentLang !== 'en') applyLanguage('en'); });
+  langOptionEs.addEventListener('click', () => { if (currentLang !== 'es') applyLanguage('es'); });
 
   // Header scroll state
   const header = document.getElementById('siteHeader');
-  const onScroll = () => { header.classList.toggle('scrolled', window.scrollY > 12); };
+  const heroSection = document.querySelector('.hero');
+  const onScroll = () => {
+    header.classList.toggle('scrolled', window.scrollY > 12);
+    if (heroSection) {
+      header.classList.toggle('past-hero', heroSection.getBoundingClientRect().bottom <= 0);
+    }
+  };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
@@ -969,10 +1073,12 @@
   navToggle.addEventListener('click', () => {
     const isOpen = navLinks.classList.toggle('open');
     navToggle.setAttribute('aria-expanded', isOpen);
+    header.classList.toggle('menu-open', isOpen);
   });
   navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
     navLinks.classList.remove('open');
     navToggle.setAttribute('aria-expanded', 'false');
+    header.classList.remove('menu-open');
   }));
 
   // Scroll reveal
@@ -1015,7 +1121,6 @@
   }
 
   // Animated stat counters
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function animateCounters() {
     document.querySelectorAll('.stat-number').forEach(counter => {
       const target = parseFloat(counter.dataset.target);
@@ -1108,11 +1213,11 @@
       if (isWeekend || isClosed) {
         this.value = '';
         tourDateHint.textContent = isWeekend
-          ? "We're open Monday – Friday — please choose a weekday."
-          : "We're closed that day — please choose another date.";
+          ? t("We're open Monday – Friday — please choose a weekday.", 'Abrimos de lunes a viernes — por favor elige un día de semana.')
+          : t("We're closed that day — please choose another date.", 'Ese día estamos cerrados — por favor elige otra fecha.');
         tourDateHint.classList.add('error');
       } else {
-        tourDateHint.textContent = "We're open Monday – Friday for tours.";
+        tourDateHint.textContent = t("We're open Monday – Friday for tours.", 'Abrimos de lunes a viernes para visitas.');
         tourDateHint.classList.remove('error');
       }
     });
@@ -1129,7 +1234,7 @@
     formSuccess.classList.remove('show');
     formError.classList.remove('show');
     tourSubmitBtn.disabled = true;
-    tourSubmitBtn.textContent = 'Sending...';
+    tourSubmitBtn.textContent = t('Sending...', 'Enviando...');
 
     const payload = Object.fromEntries(new FormData(tourForm).entries());
 
@@ -1152,7 +1257,7 @@
       })
       .finally(() => {
         tourSubmitBtn.disabled = false;
-        tourSubmitBtn.textContent = 'Send Tour Request';
+        tourSubmitBtn.textContent = t('Send Tour Request', 'Enviar Solicitud de Visita');
       });
   });
 </script>
