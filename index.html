@@ -124,6 +124,19 @@
   }
   .footer-brand .brand-logo-img{ height:clamp(52px, 6vw, 68px); }
   .nav-links{ display:flex; align-items:center; gap:2px;}
+  /* The Calendar link reads as a bubble so it stands apart from the
+     scroll-to-section links either side of it. */
+  /* inline-flex, not inline flow. There is a global img,svg{display:block}
+     reset at the top of this stylesheet, and a block-level <svg> takes its
+     own line no matter what — white-space:nowrap cannot stop it, which is
+     why the icon used to sit stacked above the word. Every other icon in
+     the file already sits in a flex container; this link was the one place
+     still leaning on vertical-align, so it was the one place that broke. */
+  .nav-links a.nav-calendar{ display:inline-flex; align-items:center; gap:6px;
+    background:var(--sage-dark); color:var(--cream); padding:8px 15px; margin-left:7px;
+    box-shadow:0 6px 16px -10px rgba(51,47,40,.55); }
+  .nav-links a.nav-calendar:hover{ background:var(--sage); color:var(--cream); }
+  .nav-links a.nav-calendar svg{ width:14px; height:14px; flex-shrink:0; }
   .nav-links a{ font-size:13.5px; font-weight:600; color:var(--charcoal); padding:8px 8px; border-radius:999px; transition:background .25s var(--ease), color .25s var(--ease); white-space:nowrap;}
   .nav-links a:hover{ background:var(--sage-light); color:var(--sage-dark); }
   .nav-cta{ display:flex; align-items:center; gap:8px; }
@@ -145,6 +158,10 @@
     .nav-links.open{ transform:translateY(0); opacity:1; pointer-events:auto; }
     .nav-links a{ width:100%; padding:14px 0; border-bottom:1px solid var(--hairline); border-radius:0; }
     .nav-links a:hover{ background:none; color:var(--sage-dark); }
+    /* keep the Calendar bubble a bubble inside the mobile dropdown */
+    .nav-links a.nav-calendar{ width:auto; align-self:flex-start; margin:12px 0 2px; padding:11px 20px;
+      border-radius:999px; border-bottom:none; color:var(--cream); }
+    .nav-links a.nav-calendar:hover{ background:var(--sage); color:var(--cream); }
     .nav-cta .social-dropdown{ display:none; }
     .nav-cta{ gap:8px; }
     .nav-toggle{ display:flex; }
@@ -610,6 +627,517 @@
   /* Soft crossfade when swapping languages */
   body.lang-fade{ opacity:.4; transition:opacity .18s var(--ease); }
   body{ transition:opacity .22s var(--ease); }
+
+  /* ============================================================
+     CALENDAR SCREEN
+     A full-viewport view that opens over the site when #calendar
+     is in the address. Not a section — the page behind it stays
+     put and is restored on the way out.
+     ============================================================ */
+  .cal-view{
+    position:fixed; inset:0; z-index:1200; background:var(--cream);
+    display:flex; flex-direction:column;
+    opacity:0; visibility:hidden; transform:translateY(10px);
+    transition:opacity .42s var(--ease), transform .42s var(--ease), visibility 0s linear .42s;
+  }
+  .cal-view.open{ opacity:1; visibility:visible; transform:none; transition-delay:0s; }
+  @media (prefers-reduced-motion:reduce){
+    .cal-view{ transition:opacity .01s linear, visibility 0s linear .01s; transform:none; }
+  }
+  body.cal-locked{ overflow:hidden; }
+
+  .cal-topbar{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:13px clamp(16px,4vw,40px);
+    background:rgba(250,246,239,.88); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--hairline); position:relative; z-index:4;
+  }
+  .cal-topbar .cal-brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .cal-topbar .cal-brand img{ height:30px; width:auto; display:block; }
+  .cal-topbar .cal-back{
+    margin-left:auto; display:inline-flex; align-items:center; gap:8px;
+    font-size:13.5px; font-weight:600; color:var(--charcoal); font-family:var(--font-body);
+    border:1px solid var(--hairline); background:var(--warm-white);
+    padding:9px 17px; border-radius:999px; cursor:pointer;
+    transition:background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
+  }
+  .cal-topbar .cal-back:hover{ background:var(--sage-light); color:var(--sage-dark); transform:translateX(-2px); }
+  .cal-topbar .cal-back svg{ width:15px; height:15px; }
+
+  .cal-scroll{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .cal-frame{
+    position:relative; max-width:1180px; margin:0 auto;
+    padding:clamp(18px,3vw,34px) clamp(14px,3vw,30px) 54px;
+  }
+
+  /* --- watercolour-inspired decoration around the frame ---
+     Three layers, painted bottom to top: colour blooms soaking into the
+     page, then the foliage (a filtered wash with ink drawn over it), then
+     a paper grain. The grain sits above the art but below .cal-inner, so
+     the dates and event text stay perfectly crisp. */
+
+  /* Seasonal blooms behind everything. Set on .cal-view rather than
+     .cal-frame so the wash layer, which spans the whole viewport, can read
+     them too. */
+  .cal-view[data-season="winter"]{ --bloom-a:rgba(169,192,210,.34); --bloom-b:rgba(201,214,224,.36); }
+  .cal-view[data-season="spring"]{ --bloom-a:rgba(166,193,135,.34); --bloom-b:rgba(231,179,187,.30); }
+  .cal-view[data-season="summer"]{ --bloom-a:rgba(143,174,120,.34); --bloom-b:rgba(232,206,134,.32); }
+  .cal-view[data-season="autumn"]{ --bloom-a:rgba(199,154,99,.32); --bloom-b:rgba(217,142,106,.28); }
+
+  /* Colour blooms and paper grain. This layer spans the whole view, not
+     the centred frame — anchored to the frame it would stop at its edge
+     and draw a hard rectangle down both sides of a wide window. */
+  .cal-washlayer{ position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+  .cal-washlayer::before{
+    content:""; position:absolute; inset:-5%;
+    background:
+      radial-gradient(48% 34% at 4% 0%,   var(--bloom-a), transparent 72%),
+      radial-gradient(44% 32% at 97% 4%,  var(--bloom-b), transparent 74%),
+      radial-gradient(52% 26% at 14% 100%, var(--bloom-b), transparent 76%),
+      radial-gradient(46% 24% at 90% 96%, var(--bloom-a), transparent 76%);
+  }
+  /* paper grain — one small tile, rasterised once and repeated */
+  .cal-washlayer::after{
+    content:""; position:absolute; inset:0;
+    opacity:.07; mix-blend-mode:multiply; background-size:180px 180px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)'/%3E%3C/svg%3E");
+  }
+  .cal-scroll{ position:relative; z-index:1; }
+
+  /* --- the seasonal window: one painted scene per month, full bleed ---
+     Each background is painted with its detail pushed to the top band, the
+     left and right margins and the bottom corners, leaving the middle as
+     near-empty cream paper. That empty middle is what the frosted grid sits
+     on, and it is why the dates stay readable over artwork this busy.
+
+     Two stacked layers rather than one, because a single element cannot
+     crossfade between two different background images. JS paints the idle
+     layer with the incoming month and then swaps which one is opaque. */
+  .cal-art{ position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .cal-art i{
+    position:absolute; inset:0; display:block;
+    background-repeat:no-repeat; background-position:center top; background-size:cover;
+    opacity:0; transition:opacity .45s var(--ease);
+  }
+  .cal-art i.is-on{ opacity:1; }
+  @media (prefers-reduced-motion:reduce){
+    .cal-art i{ transition:opacity .01s linear; }
+  }
+  /* The twelve paintings, keyed by month. Declared here rather than
+     assigned from JS so the URLs are real stylesheet url() references:
+     the browser resolves and preloads them normally, and nothing depends
+     on a path built at runtime. JS only sets data-m and toggles .is-on. */
+  .cal-art i[data-m="01"]{ background-image:url("images/cal-bg-01.webp"); }
+  .cal-art i[data-m="02"]{ background-image:url("images/cal-bg-02.webp"); }
+  .cal-art i[data-m="03"]{ background-image:url("images/cal-bg-03.webp"); }
+  .cal-art i[data-m="04"]{ background-image:url("images/cal-bg-04.webp"); }
+  .cal-art i[data-m="05"]{ background-image:url("images/cal-bg-05.webp"); }
+  .cal-art i[data-m="06"]{ background-image:url("images/cal-bg-06.webp"); }
+  .cal-art i[data-m="07"]{ background-image:url("images/cal-bg-07.webp"); }
+  .cal-art i[data-m="08"]{ background-image:url("images/cal-bg-08.webp"); }
+  .cal-art i[data-m="09"]{ background-image:url("images/cal-bg-09.webp"); }
+  .cal-art i[data-m="10"]{ background-image:url("images/cal-bg-10.webp"); }
+  .cal-art i[data-m="11"]{ background-image:url("images/cal-bg-11.webp"); }
+  .cal-art i[data-m="12"]{ background-image:url("images/cal-bg-12.webp"); }
+
+  /* On a phone the art becomes a banner across the top instead of a full
+     bleed. `cover` on a narrow viewport would crop a 16:9 painting to its
+     middle — which is deliberately empty — so the whole illustration would
+     vanish and leave a blank cream screen. Showing the top band keeps the
+     painted garland, which is the part worth seeing at that size. */
+  @media (max-width:1023px){
+    .cal-art{ height:132px; bottom:auto; }
+    .cal-art::after{
+      content:""; position:absolute; left:0; right:0; bottom:0; height:52px;
+      background:linear-gradient(to bottom, rgba(250,246,239,0), var(--cream));
+    }
+  }
+
+  /* Frosted glass, applied to the cell rules themselves further down rather
+     than as an override here — the .cal-day rule below sets its own
+     background and would win on source order. See .cal-day. */
+
+  .cal-inner{ position:relative; z-index:1; }
+
+  /* --- month header --- */
+  /* One frosted bubble holding the arrows, the month and the season
+     word. A soft radial scrim was tried first and was not enough: the
+     paintings are busiest exactly here, and the season word kept
+     vanishing into them. A panel means readability no longer depends on
+     which month's artwork happens to be behind it.
+
+     A GRID, not a centred flex row. With flex the title sat between the
+     arrows and its width changed with the month name, so stepping from
+     "May" to "September" shoved the arrows sideways and you had to chase
+     the button with the mouse.
+
+     The middle column is sized to the LONGEST month name rather than an
+     arbitrary width, so the arrows sit as close in as the widest month
+     allows and still never move. It is expressed in em of the title's
+     own font-size — one variable drives both — so the relationship holds
+     at every viewport with no JS measuring. 8.3em covers "Septiembre
+     2030", the widest of the 24 names across both languages. */
+  .cal-head{
+    --cal-title-fs:clamp(25px,4.4vw,40px);
+    display:grid;
+    grid-template-columns:42px calc(var(--cal-title-fs) * 8.3) 42px;
+    align-items:center; gap:clamp(6px,1.1vw,12px);
+    width:max-content; max-width:100%; box-sizing:border-box;
+    margin:0 auto 4px; padding:9px 15px;
+    background:rgba(255,255,255,.88);
+    border:1px solid rgba(255,255,255,.75);
+    border-radius:999px;
+    box-shadow:0 2px 18px rgba(51,47,40,.09);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  }
+  @supports not ((backdrop-filter:blur(10px)) or (-webkit-backdrop-filter:blur(10px))){
+    .cal-head{ background:rgba(255,255,255,.96); }
+  }
+  .cal-head .cal-title{ text-align:center; min-width:0; }
+  .cal-head h1{
+    font-family:var(--font-display); font-weight:400; letter-spacing:-0.015em;
+    font-size:var(--cal-title-fs); line-height:1.1; margin:0; white-space:nowrap;
+  }
+  .cal-season{
+    display:block; font-family:var(--font-body); font-size:clamp(11.5px,1.6vw,13.5px);
+    font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    color:#4F6246; margin-top:6px; white-space:nowrap;
+  }
+  .cal-step{
+    width:42px; height:42px; border-radius:50%;
+    border:1px solid var(--hairline); background:var(--warm-white); color:var(--charcoal);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    transition:background .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
+  }
+  .cal-step:hover{ background:var(--sage-dark); color:var(--cream); border-color:var(--sage-dark); transform:scale(1.07); }
+  .cal-step svg{ width:17px; height:17px; }
+  .cal-headtools{ display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap; margin:12px 0 16px; }
+  /* A pill like every other button in here. It used to be bare underlined
+     text, which read as a stray link rather than a control. */
+  .cal-today-btn{
+    display:inline-flex; align-items:center; cursor:pointer;
+    font-family:var(--font-body); font-size:12.5px; font-weight:600; color:var(--sage-dark);
+    background:rgba(255,255,255,.86); border:1px solid #D7E2CF; border-radius:999px;
+    padding:7px 16px;
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    transition:background .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease);
+  }
+  .cal-today-btn:hover{ background:var(--sage-light); border-color:var(--sage); transform:translateY(-1px); }
+  .cal-today-btn:focus-visible{ outline:2px solid var(--sage-dark); outline-offset:2px; }
+  @media (prefers-reduced-motion:reduce){ .cal-today-btn:hover{ transform:none; } }
+
+  /* --- what's next strip --- */
+  .cal-next{
+    display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:center;
+    background:var(--warm-white); border:1px solid var(--hairline); border-radius:999px;
+    padding:11px 20px; margin:0 auto 14px; width:fit-content; max-width:100%;
+    box-shadow:var(--shadow-card); font-size:13.5px; line-height:1.45;
+  }
+  .cal-next strong{ color:var(--sage-dark); white-space:nowrap; }
+  .cal-next .sep{ color:rgba(51,47,40,.22); }
+  @media (max-width:560px){ .cal-next{ border-radius:var(--radius-md); padding:12px 16px; font-size:12.5px; } }
+
+  /* --- legend --- */
+  /* Filter pills. They double as the colour legend, so the dot stays. An
+     unselected pill is washed out rather than hidden, which keeps the
+     legend readable at a glance even while a filter is active. */
+  .cal-legend{ display:flex; gap:9px; justify-content:center; flex-wrap:wrap; margin-bottom:18px; }
+  .cal-legend button{
+    display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600;
+    font-family:var(--font-body); cursor:pointer;
+    border-radius:999px; padding:6px 14px; border:1px solid transparent;
+    opacity:.55; filter:saturate(.5);
+    transition:opacity .25s var(--ease), filter .25s var(--ease), transform .2s var(--ease), box-shadow .25s var(--ease);
+  }
+  .cal-legend button:hover{ opacity:.85; filter:none; transform:translateY(-1px); }
+  .cal-legend button.is-on{ opacity:1; filter:none; box-shadow:0 1px 6px rgba(51,47,40,.1); }
+  .cal-legend button:focus-visible{ outline:2px solid var(--sage-dark); outline-offset:2px; }
+  .cal-legend .lg-all{ background:rgba(255,255,255,.9); color:var(--charcoal); border-color:var(--hairline); }
+  .cal-legend .lg-closed{ background:#F5E3E3; color:#8A5151; border-color:#E8CFCF; }
+  .cal-legend .lg-special{ background:var(--sage-light); color:var(--sage-dark); border-color:#D7E2CF; }
+  .cal-legend i{ width:9px; height:9px; border-radius:50%; background:currentColor; }
+
+  /* A day the active filter rules out. Dimmed, not removed — the month
+     has to keep its shape or the grid stops being a calendar. */
+  .cal-day.is-muted{ opacity:.4; }
+  .cal-day.is-muted:hover{ box-shadow:none; border-color:var(--hairline); }
+  @media (prefers-reduced-motion:reduce){
+    .cal-legend button{ transition:none; }
+  }
+
+  /* --- event icon micro-animations ---
+     Each animation is declared ONLY inside :hover. Declaring it on the
+     element and flipping animation-play-state replays the whole thing from
+     frame zero every time the pointer leaves, which reads as a twitch. */
+  @keyframes ci-pulse   { 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.22);} }
+  @keyframes ci-twinkle { 0%,100%{ transform:scale(1) rotate(0);} 40%{ transform:scale(1.3) rotate(18deg);} 70%{ transform:scale(.95) rotate(-8deg);} }
+  @keyframes ci-wiggle  { 0%,100%{ transform:rotate(0);} 25%{ transform:rotate(11deg);} 75%{ transform:rotate(-11deg);} }
+  @keyframes ci-float   { 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-3.5px);} }
+  @keyframes ci-spin    { from{ transform:rotate(0);} to{ transform:rotate(360deg);} }
+  /* A slow tilt with no scaling — the motion used where a throbbing
+     scale would be the wrong register. Reads like a flag in a breeze. */
+  @keyframes ci-sway    { 0%,100%{ transform:rotate(-3.5deg);} 50%{ transform:rotate(3.5deg);} }
+
+  .cal-ev svg, .cal-band svg, .cal-agenda-row .ag-icon svg{ transform-origin:50% 50%; }
+  .cal-ev:hover [data-icon], .cal-ev:hover svg{ will-change:transform; }
+
+  [data-icon="ci-heart"]:hover   svg{ animation:ci-pulse   1.1s var(--ease) infinite; }
+  [data-icon="ci-star"]:hover    svg{ animation:ci-twinkle 1.0s var(--ease) infinite; }
+  [data-icon="ci-clover"]:hover  svg{ animation:ci-wiggle  .75s var(--ease) infinite; }
+  [data-icon="ci-flower"]:hover  svg{ animation:ci-wiggle  .9s  var(--ease) infinite; }
+  [data-icon="ci-balloon"]:hover svg{ animation:ci-float   1.3s var(--ease) infinite; }
+  [data-icon="ci-kite"]:hover    svg{ animation:ci-float   1.5s var(--ease) infinite; }
+  [data-icon="ci-leaf"]:hover    svg{ animation:ci-wiggle  1.0s var(--ease) infinite; }
+  [data-icon="ci-sun"]:hover     svg{ animation:ci-spin    7s   linear      infinite; }
+  [data-icon="ci-egg"]:hover     svg{ animation:ci-pulse   1.2s var(--ease) infinite; }
+  [data-icon="ci-apple"]:hover   svg{ animation:ci-pulse   1.3s var(--ease) infinite; }
+  [data-icon="ci-hands"]:hover   svg{ animation:ci-pulse   1.2s var(--ease) infinite; }
+  [data-icon="ci-tree"]:hover    svg{ animation:ci-wiggle  1.1s var(--ease) infinite; }
+  [data-icon="ci-flag"]:hover    svg{ animation:ci-sway    1.4s var(--ease) infinite; }
+  [data-icon="ci-snow"]:hover    svg{ animation:ci-float   1.8s var(--ease) infinite; }
+  [data-icon="ci-house"]:hover   svg{ animation:ci-float   1.6s var(--ease) infinite; }
+
+  /* Days of remembrance still move — they just sway rather than throb.
+     A scaling pulse is the wrong register for a portrait of Dr King or a
+     Memorial Day flag; a slow tilt is not. These events share icons with
+     cheerful ones, so the exception is marked on the event, not the icon. */
+  [data-solemn]:hover svg{ animation:ci-sway 1.9s var(--ease) infinite !important; }
+
+  @media (prefers-reduced-motion:reduce){
+    [data-icon]:hover svg{ animation:none !important; }
+  }
+
+  /* --- weekday header + grid --- */
+  .cal-weekdays{ display:grid; grid-template-columns:repeat(7,1fr); gap:7px; margin-bottom:7px; }
+  .cal-weekdays span{
+    text-align:center; font-size:11.5px; font-weight:700; letter-spacing:.09em;
+    text-transform:uppercase; color:var(--muted); padding-bottom:2px;
+  }
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:7px; }
+  /* Frosted glass: translucent white over the painting, blurred so the
+     watercolour reads as soft colour behind the dates instead of detail
+     competing with them. .86 is the point where the art still shows but
+     black text on it stays above the WCAG AA ratio on all twelve months. */
+  .cal-day{
+    position:relative; background:rgba(255,255,255,.86); border:1px solid var(--hairline);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    border-radius:14px; min-height:112px; padding:7px 7px 8px;
+    display:flex; flex-direction:column; gap:4px;
+    transition:border-color .3s var(--ease), box-shadow .3s var(--ease), background .3s var(--ease);
+  }
+  @supports not ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+    /* no blur available — go nearly opaque instead, so contrast never drops
+       below AA even over the busiest corner of a painting */
+    .cal-day{ background:rgba(255,255,255,.96); }
+  }
+  .cal-day:hover{ border-color:#D7E2CF; box-shadow:var(--shadow-card); background:rgba(255,255,255,.94); }
+  .cal-daynum{ font-size:13px; font-weight:700; color:var(--charcoal); line-height:1; padding:2px 1px 1px; }
+  .cal-day.is-weekend{ background:rgba(251,248,243,.82); }
+  .cal-day.is-outside{ background:transparent; border-color:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .cal-day.is-outside .cal-daynum{ color:rgba(76,70,58,.58); font-weight:600; }
+  .cal-day.is-outside:hover{ box-shadow:none; border-color:transparent; background:transparent; }
+  .cal-day.is-closed{ background:rgba(251,237,237,.9); border-color:#EDD6D6; }
+  .cal-day.is-closed .cal-daynum{ color:#9C6060; }
+  .cal-day.is-today{ border-color:var(--sage); box-shadow:0 0 0 2px rgba(126,145,114,.22); }
+  .cal-day.is-today .cal-daynum{
+    background:var(--sage-dark); color:var(--cream); border-radius:999px;
+    padding:3px 8px; align-self:flex-start;
+  }
+
+  /* --- event chips --- */
+  .cal-ev{
+    display:flex; align-items:center; gap:5px; text-align:left; width:100%;
+    border:none; font-family:var(--font-body); cursor:pointer;
+    background:var(--sage-light); color:var(--sage-dark);
+    border-radius:8px; padding:4px 6px; font-size:10.5px; font-weight:600; line-height:1.2;
+    transition:transform .3s var(--ease), background .3s var(--ease);
+  }
+  .cal-ev svg{ width:15px; height:15px; flex-shrink:0; }
+  .cal-ev .cal-ev-label{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cal-ev:hover,.cal-ev:focus-visible{ transform:scale(1.05) rotate(-1.2deg); outline:none; }
+  .cal-ev:hover svg,.cal-ev:focus-visible svg{ animation:cal-wiggle .55s var(--ease) infinite; }
+  @keyframes cal-wiggle{ 0%,100%{ transform:rotate(-8deg); } 50%{ transform:rotate(8deg); } }
+  @media (prefers-reduced-motion:reduce){
+    .cal-ev:hover,.cal-ev:focus-visible{ transform:none; }
+    .cal-ev:hover svg,.cal-ev:focus-visible svg{ animation:none; }
+  }
+  .cal-ev.tone-closed{ background:#F5E3E3; color:#9C6060; }
+  .cal-ev.tone-rose{ background:#F6E7E6; color:#B06E6E; }
+  .cal-ev.tone-blue{ background:var(--dusty-blue-light); color:#5F7A90; }
+  .cal-ev.tone-wood{ background:#F2E7D8; color:#95703F; }
+  .cal-ev.tone-sun{ background:#F7EFD6; color:#8E7836; }
+
+  /* --- multi-day ribbon (e.g. Teacher Appreciation Week) ---
+     One segment per covered day. Negative margins pull each segment flush
+     to the cell edge and bridge the 7px grid gap, so the run reads as a
+     single unbroken banner across the week. */
+  /* Each segment reaches back 15px (7px cell padding + 1px border + 7px grid
+     gap) to cover the gap behind it. Reaching backwards rather than forwards
+     matters: cells paint in DOM order, so a segment can only cover the cell
+     before it. The opening segment stays flush so its rounded cap shows. */
+  .cal-band{
+    position:relative; z-index:3; margin:1px -8px 1px -15px; padding:4px 8px;
+    background:#F2E7D8; color:#8E6B3C; border-top:1px solid #E4D3BA; border-bottom:1px solid #E4D3BA;
+    border-left:none; border-right:none;
+    font-size:10.5px; font-weight:700; line-height:1.25; white-space:nowrap;
+    display:flex; align-items:center; gap:5px; cursor:pointer;
+    font-family:var(--font-body); text-align:left; width:auto;
+    transition:filter .3s var(--ease);
+  }
+  .cal-band svg{ width:14px; height:14px; flex-shrink:0; }
+  .cal-band.band-start{ margin-left:-8px; border-left:1px solid #E4D3BA; border-top-left-radius:999px; border-bottom-left-radius:999px; padding-left:9px; }
+  .cal-band.band-end{ border-right:1px solid #E4D3BA; border-top-right-radius:999px; border-bottom-right-radius:999px; }
+  /* only the opening segment carries the words; the rest are plain ribbon */
+  .cal-band:not(.band-start) .cal-band-label,
+  .cal-band:not(.band-start) svg{ visibility:hidden; }
+  .cal-band:hover{ filter:brightness(.965); }
+
+  /* --- detail popover --- */
+  .cal-pop{
+    position:fixed; z-index:1300; width:min(290px,calc(100vw - 28px));
+    background:var(--warm-white); border:1px solid var(--hairline); border-radius:var(--radius-md);
+    box-shadow:0 22px 48px -20px rgba(51,47,40,.38); padding:15px 17px 16px;
+    opacity:0; visibility:hidden; transform:translateY(6px) scale(.98);
+    transition:opacity .22s var(--ease), transform .22s var(--ease), visibility 0s linear .22s;
+  }
+  .cal-pop.show{ opacity:1; visibility:visible; transform:none; transition-delay:0s; }
+  .cal-pop h4{ font-family:var(--font-body); font-size:14px; font-weight:700; margin:0 0 6px; display:flex; align-items:center; gap:7px; }
+  .cal-pop h4 svg{ width:18px; height:18px; flex-shrink:0; }
+  /* painted version gets more room than the 18px line icon could use */
+  .cal-pop h4 .pop-icon{ width:44px; height:44px; flex-shrink:0; margin:-4px 0; }
+  .cal-pop .cal-pop-when{ font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--sage-dark); margin-bottom:7px; }
+  .cal-pop p{ font-size:12.5px; color:var(--muted); line-height:1.5; margin:0; }
+  .cal-pop.tone-closed .cal-pop-when{ color:#9C6060; }
+
+  /* --- agenda list: the phone's primary read, and a desktop summary --- */
+  .cal-agenda{ margin-top:26px; }
+  .cal-agenda h2{
+    font-family:var(--font-body); font-size:11.5px; font-weight:700; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--muted); text-align:center; margin:0 0 13px;
+  }
+  .cal-agenda-list{ display:flex; flex-direction:column; gap:8px; max-width:620px; margin:0 auto; }
+  .cal-agenda-row{
+    display:flex; align-items:center; gap:12px; background:var(--warm-white);
+    border:1px solid var(--hairline); border-radius:14px; padding:11px 14px;
+    transition:transform .3s var(--ease), border-color .3s var(--ease);
+  }
+  .cal-agenda-row:hover{ transform:translateX(3px); border-color:#D7E2CF; }
+  .cal-agenda-row .ag-date{
+    flex:0 0 46px; text-align:center; font-size:11px; font-weight:700;
+    color:var(--sage-dark); line-height:1.2; text-transform:uppercase; letter-spacing:.04em;
+  }
+  .cal-agenda-row .ag-date b{ display:block; font-size:17px; letter-spacing:0; }
+  .cal-agenda-row.is-closed .ag-date{ color:#9C6060; }
+  .cal-agenda-row .ag-body{ min-width:0; }
+  .cal-agenda-row .ag-body strong{ display:block; font-size:13.5px; margin-bottom:2px; }
+  .cal-agenda-row .ag-body span{ font-size:12px; color:var(--muted); line-height:1.45; }
+  /* Painted spot illustration on each agenda row. These rows are the
+     phone's primary read and have room for a real picture, unlike the
+     16px grid chips, where a watercolour raster turns to mush and the
+     crisp SVG line icon is genuinely the better thing.
+
+     Declared as CSS background-image rather than an <img> built in JS, for
+     the same two reasons as the month paintings: real stylesheet url()s
+     get resolved and cached normally, and a runtime-built relative path
+     is not rewritten by the preview, so it would silently show nothing. */
+  /* Shared by the agenda rows and the popover, so it is deliberately not
+     scoped to .cal-agenda-row — only the sizing and layout below are. */
+  .ag-icon{ background-repeat:no-repeat; background-position:center; background-size:contain; }
+  /* Sized with clamp so the picture is generous on a laptop without
+     crowding the text on a phone. The source files are 160px, so even the
+     top of this range is still downscaling — no softness. */
+  .cal-agenda-row .ag-icon{
+    margin-left:auto; flex-shrink:0; color:var(--sage-dark);
+    width:clamp(58px, 7.5vw, 74px); height:clamp(58px, 7.5vw, 74px);
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .3s var(--ease);
+  }
+  .cal-agenda-row:hover .ag-icon{ transform:scale(1.08) rotate(-3deg); }
+  @media (prefers-reduced-motion:reduce){
+    .cal-agenda-row .ag-icon{ transition:none; }
+    .cal-agenda-row:hover .ag-icon{ transform:none; }
+  }
+  /* One painting per event, not per icon-category. The earlier version
+     reused a handful of generic shapes, which meant a cottage stood in for
+     Juneteenth, Thanksgiving, Memorial Day and Independence Day alike. */
+  .ag-icon.ev-newyear      { background-image:url("images/ev-newyear.webp"); }
+  .ag-icon.ev-nye          { background-image:url("images/ev-nye.webp"); }
+  .ag-icon.ev-mlk          { background-image:url("images/ev-mlk.webp"); }
+  .ag-icon.ev-presidents   { background-image:url("images/ev-presidents.webp"); }
+  .ag-icon.ev-memorial     { background-image:url("images/ev-memorial.webp"); }
+  .ag-icon.ev-juneteenth   { background-image:url("images/ev-juneteenth.webp"); }
+  .ag-icon.ev-july4        { background-image:url("images/ev-july4.webp"); }
+  .ag-icon.ev-indigenous   { background-image:url("images/ev-indigenous.webp"); }
+  .ag-icon.ev-veterans     { background-image:url("images/ev-veterans.webp"); }
+  .ag-icon.ev-turkey       { background-image:url("images/ev-turkey.webp"); }
+  .ag-icon.ev-blackfriday  { background-image:url("images/ev-blackfriday.webp"); }
+  .ag-icon.ev-xmaseve      { background-image:url("images/ev-xmaseve.webp"); }
+  .ag-icon.ev-xmasday      { background-image:url("images/ev-xmasday.webp"); }
+  .ag-icon.ev-xmasafter    { background-image:url("images/ev-xmasafter.webp"); }
+  .ag-icon.ev-books        { background-image:url("images/ev-books.webp"); }
+  .ag-icon.ev-kitekid      { background-image:url("images/ev-kitekid.webp"); }
+  .ag-icon.ev-earth        { background-image:url("images/ev-earth.webp"); }
+  .ag-icon.ev-teacher      { background-image:url("images/ev-teacher.webp"); }
+  .ag-icon.ev-mother       { background-image:url("images/ev-mother.webp"); }
+  .ag-icon.ev-children     { background-image:url("images/ev-children.webp"); }
+  .ag-icon.ev-father       { background-image:url("images/ev-father.webp"); }
+  .ag-icon.ev-backpack     { background-image:url("images/ev-backpack.webp"); }
+  .ag-icon.ev-grandparents { background-image:url("images/ev-grandparents.webp"); }
+  .ag-icon.ev-halloween    { background-image:url("images/ev-halloween.webp"); }
+  .ag-icon.ev-worldchildren{ background-image:url("images/ev-worldchildren.webp"); }
+  /* kept from the first set — these already suited their event */
+  .ag-icon.ev-house        { background-image:url("images/ev-house.webp"); }
+  .ag-icon.ev-heart        { background-image:url("images/ev-heart.webp"); }
+  .ag-icon.ev-clover       { background-image:url("images/ev-clover.webp"); }
+  .ag-icon.ev-egg          { background-image:url("images/ev-egg.webp"); }
+  .ag-icon.ev-hands        { background-image:url("images/ev-hands.webp"); }
+  /* fallback for any event whose icon has no painting yet */
+  /* Centred by the flex box above rather than a hard-coded margin, so
+     this stays right whatever the icon box is sized to. */
+  .cal-agenda-row .ag-icon svg{ width:30px; height:30px; display:block; }
+  .cal-agenda-row.is-closed .ag-icon{ color:#9C6060; }
+  .cal-agenda-empty{ text-align:center; color:var(--muted); font-size:13px; padding:18px 0; }
+
+  /* --- phone layout: compact month, agenda does the talking --- */
+  @media (max-width:760px){
+    .cal-frame{ padding-bottom:40px; }
+    .cal-day{ min-height:0; aspect-ratio:1/1; border-radius:11px; padding:4px; align-items:center; gap:3px; }
+    .cal-daynum{ font-size:12px; padding:2px 0 0; }
+    .cal-day.is-today .cal-daynum{ padding:2px 6px; align-self:center; }
+    .cal-weekdays{ gap:4px; }
+    .cal-weekdays span{ font-size:9.5px; letter-spacing:.04em; }
+    .cal-grid{ gap:4px; }
+    /* Events collapse to dots. They're markers, not controls — a 7px tap
+       target would only frustrate, so the agenda below carries the detail. */
+    .cal-ev,.cal-band,.cal-band.band-start,.cal-band.band-end{
+      width:7px; height:7px; min-width:0; padding:0; margin:0; border:none; border-radius:50%;
+      background:var(--sage); display:block; overflow:hidden; font-size:0; gap:0;
+      pointer-events:none; cursor:default;
+    }
+    .cal-ev svg,.cal-ev .cal-ev-label,.cal-band svg,.cal-band .cal-band-label{ display:none; }
+    .cal-ev:hover,.cal-ev:focus-visible{ transform:none; }
+    .cal-ev.tone-closed{ background:#C08A8A; }
+    .cal-ev.tone-rose{ background:#CE9A99; }
+    .cal-ev.tone-blue{ background:var(--dusty-blue); }
+    .cal-ev.tone-wood{ background:var(--wood); }
+    .cal-ev.tone-sun{ background:#C9B06B; }
+    .cal-band{ background:var(--wood); }
+    .cal-band:not(.band-start){ display:none; }
+    .cal-dots{ display:flex; gap:3px; justify-content:center; flex-wrap:wrap; width:100%; }
+    .cal-agenda{ margin-top:22px; }
+  }
+  @media (max-width:420px){
+    .cal-topbar{ padding:11px 14px; gap:10px; }
+    .cal-topbar .cal-brand img{ height:26px; }
+    .cal-topbar .cal-back{ padding:8px 13px; font-size:12.5px; }
+    /* The grid columns must shrink with the buttons, or the arrows would
+       float away from their own cells. */
+    .cal-step{ width:36px; height:36px; }
+    .cal-head{
+      grid-template-columns:36px calc(var(--cal-title-fs) * 8.3) 36px;
+      padding:8px 11px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -619,6 +1147,33 @@
       <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="noise"/>
       <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
+
+    <!-- Calendar event art. Styling lives on presentation attributes rather
+         than CSS classes: selectors outside a <use> don't reach its shadow
+         content, but inherited values like currentColor do. -->
+    <g id="ci-heart" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-3.6-2.8-7-5.4-7-8.9 0-2.1 1.7-3.7 3.7-3.7 1.5 0 2.6.9 3.3 2 .7-1.1 1.8-2 3.3-2 2 0 3.7 1.6 3.7 3.7 0 3.5-3.4 6.1-7 8.9z"/></g>
+    <g id="ci-clover" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13c-2.6-2.4-5.5-1.6-5.5.9 0 1.7 1.6 2.6 3.2 2.3M12 13c2.6-2.4 5.5-1.6 5.5.9 0 1.7-1.6 2.6-3.2 2.3M12 13c-2.4-2.6-1.6-5.5.9-5.5 1.7 0 2.6 1.6 2.3 3.2M12 13c1.4 2.6 1.6 5.5 1.2 8"/></g>
+    <g id="ci-egg" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.6c3 0 5.4 4.2 5.4 8 0 3.5-2.4 6-5.4 6s-5.4-2.5-5.4-6c0-3.8 2.4-8 5.4-8z"/><path d="M7.2 12.8c1.4 1 3.2 1 4.6 0s3.2-1 4.7 0"/></g>
+    <g id="ci-flower" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="2.1"/><path d="M12 6.9c0-2.1-1-3.2-2.4-3.2S7.4 5 8.6 6.6M12 6.9c0-2.1 1-3.2 2.4-3.2S16.6 5 15.4 6.6M10.1 10c-1.9-.9-3.3-.5-3.9.8s.4 2.6 2.3 2.7M13.9 10c1.9-.9 3.3-.5 3.9.8s-.4 2.6-2.3 2.7M12 11.1V20"/><path d="M12 15.5c1.6-1.4 3.4-1.3 4.4-.3"/></g>
+    <g id="ci-apple" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 8.6c2.4-1.5 5.4-.2 5.9 2.7.5 2.9-1.5 7.3-4.6 7.6-.9.1-1.3-.4-1.7-.4s-.8.5-1.7.4c-3-.3-5.2-4.8-4.5-7.7.6-2.6 3.5-4 5.8-2.5z"/><path d="M12.1 8.7c-.3-1.4.3-2.6 1.4-3.3"/></g>
+    <g id="ci-flag" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h10l-1.2 3.3L15 11H5z"/><path d="M5 4.5v15.5"/></g>
+    <g id="ci-sun" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 5.4V3M12 21v-2.4M18.4 12H21M3 12h2.4M16.6 7.4 18.3 5.7M5.7 18.3l1.7-1.7M16.6 16.6l1.7 1.7M5.7 5.7l1.7 1.7"/></g>
+    <g id="ci-hands" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 20v-4.2L6.8 13a1.6 1.6 0 0 1 2.3-2.2l1.4 1.4V5.2a1.5 1.5 0 0 1 3 0V11"/><path d="M13.5 11V6.6a1.5 1.5 0 0 1 3 0v6.6c0 3.8-1.6 6.8-4 6.8"/></g>
+    <g id="ci-leaf" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18c0-6 4-10 12-10 0 8-4 11-9 11-1.7 0-3-.4-3-1z"/><path d="M6.5 19.5C8 16 11 13 15 11.5"/></g>
+    <g id="ci-tree" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 7.5 11h9zM12 9l-5.5 7.5h11zM12 16.5v3.2"/></g>
+    <g id="ci-star" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4.6 2.2 4.6 5 .7-3.6 3.5.9 4.9L12 16l-4.5 2.3.9-4.9L4.8 9.9l5-.7z"/></g>
+    <g id="ci-kite" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 5.6 9.6 12 16l6.4-6.4z"/><path d="M12 3.2V16M5.6 9.6h12.8"/><path d="M12 16c0 2.4-1.6 2.6-1.6 4"/></g>
+    <g id="ci-balloon" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c2.8 0 5 2.3 5 5.2 0 3.4-2.6 6.3-5 6.3s-5-2.9-5-6.3c0-2.9 2.2-5.2 5-5.2z"/><path d="M12 15v1.4M12 16.4c-1.2.8-1.2 2.2 0 3"/></g>
+    <g id="ci-house" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.6 12 4.4l7.5 6.2V20h-15z"/><path d="M9.8 20v-5h4.4v5"/></g>
+    <g id="ci-snow" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M12 6.6 9.8 4.8M12 6.6l2.2-1.8M12 17.4l-2.2 1.8M12 17.4l2.2 1.8"/></g>
+
+    <!-- ============================================================
+         The #wc-paint filter and the ca-* corner shapes that used to live
+         here imitated watercolour with feTurbulence and feDisplacementMap.
+         They were removed on 2026-12-19 when real painted artwork replaced
+         them (images/cal-*.webp). PROJECT-LOG.txt records how the filter
+         worked, if it is ever wanted back.
+         ============================================================ -->
   </defs>
 </svg>
 <a href="#main" class="skip-link" data-i18n-es="Saltar al contenido principal">Skip to main content</a>
@@ -634,6 +1189,7 @@
       <a href="#programs" data-i18n-es="Programas">Programs</a>
       <a href="#approach" data-i18n-es="Nuestro Enfoque">Our Approach</a>
       <a href="#faq" data-i18n-es="Preguntas">FAQ</a>
+      <a href="#calendar" class="nav-calendar" id="calendarNavLink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i18n-es="Calendario">Calendar</span></a>
       <div class="mobile-social-row">
         <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M14 8.5h1.5V6H14a3 3 0 0 0-3 3v1.5H9.5V13H11v7h2.5v-7H15l.5-2.5H13.5V9a.5.5 0 0 1 .5-.5z"/></svg></a>
         <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
@@ -674,6 +1230,71 @@
     </div>
   </div>
 </header>
+
+<!-- ============================================================
+     CALENDAR SCREEN
+     Hidden until #calendar is in the address. Opens over the page
+     rather than scrolling to it, so the site behind keeps its place.
+     ============================================================ -->
+<div class="cal-view" id="calendarView" role="dialog" aria-modal="true" aria-labelledby="calMonthTitle" aria-hidden="true" data-season="winter">
+  <!-- The painting sits at view level, not inside .cal-frame, so it spans
+       the whole window instead of stopping at the frame's 1180px. Two
+       layers so months can crossfade; JS drives which one is showing. -->
+  <div class="cal-art" aria-hidden="true"><i class="bg-a"></i><i class="bg-b"></i></div>
+  <div class="cal-washlayer" aria-hidden="true"></div>
+  <div class="cal-topbar">
+    <span class="cal-brand">
+      <img src="images/logo-horizontal.webp" alt="Tiny Steps with Tamy" loading="lazy">
+    </span>
+    <button type="button" class="cal-back" id="calBack">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      <span data-i18n-es="Volver al Inicio">Back to Home</span>
+    </button>
+  </div>
+
+  <div class="cal-scroll" id="calScroll">
+    <div class="cal-frame" id="calFrame" data-season="winter">
+      <div class="cal-inner">
+        <div class="cal-head">
+          <button type="button" class="cal-step" id="calPrev" data-i18n-es-aria="Mes anterior" aria-label="Previous month">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="cal-title">
+            <h1 id="calMonthTitle">&nbsp;</h1>
+            <span class="cal-season" id="calSeasonName"></span>
+          </span>
+          <button type="button" class="cal-step" id="calNext" data-i18n-es-aria="Mes siguiente" aria-label="Next month">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="cal-headtools">
+          <button type="button" class="cal-today-btn" id="calToday" data-i18n-es="Ir al mes actual">Jump to this month</button>
+        </div>
+
+        <div class="cal-next" id="calUpNext"></div>
+
+        <!-- Filters, not a legend. Each pill both explains a colour and
+             narrows the grid to it; the dots keep the old legend's job. -->
+        <div class="cal-legend" id="calFilters" role="group" data-i18n-es-aria="Filtrar el calendario" aria-label="Filter the calendar">
+          <button type="button" class="lg-all is-on" data-filter="all" aria-pressed="true"><span data-i18n-es="Todo">Everything</span></button>
+          <button type="button" class="lg-closed" data-filter="closed" aria-pressed="false"><i></i><span data-i18n-es="Cerrado">Daycare Closed</span></button>
+          <button type="button" class="lg-special" data-filter="special" aria-pressed="false"><i></i><span data-i18n-es="Días Especiales">Special Days &amp; Themes</span></button>
+        </div>
+
+        <div class="cal-weekdays" id="calWeekdays" aria-hidden="true"></div>
+        <div class="cal-grid" id="calGrid" role="grid" data-i18n-es-aria="Cuadrícula del mes" aria-label="Month grid"></div>
+
+        <div class="cal-agenda">
+          <h2 data-i18n-es="Este Mes">This Month</h2>
+          <div class="cal-agenda-list" id="calAgenda"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cal-pop" id="calPop" role="tooltip" aria-hidden="true"></div>
+</div>
 
 <main id="main">
 <div id="top"></div>
@@ -1407,6 +2028,9 @@
       langSwitch.dataset.active = lang;
       langOptionEn.setAttribute('aria-pressed', String(lang === 'en'));
       langOptionEs.setAttribute('aria-pressed', String(lang === 'es'));
+
+      // the calendar draws its own content, so it redraws rather than swapping
+      window.dispatchEvent(new CustomEvent('tswt:lang'));
     };
 
     if (skipFade) {
@@ -1510,40 +2134,167 @@
     });
   }
 
+  /* ==================================================================
+     CALENDAR DATA
+
+     Everything the calendar screen and the tour date picker know about
+     the year lives here, computed per year so the floating holidays stay
+     correct on their own and nobody has to maintain a list of dates.
+
+     >>> TO ADD OR CHANGE AN EVENT, EDIT `CUSTOM_EVENTS` BELOW. <<<
+     ================================================================== */
+  const calPad = n => String(n).padStart(2, '0');
+  const calIso = d => d.getFullYear() + '-' + calPad(d.getMonth() + 1) + '-' + calPad(d.getDate());
+
+  // nth occurrence of a weekday in a month, e.g. 3rd Monday of January
+  const calNth = (year, month, weekday, n) => {
+    const first = new Date(year, month, 1);
+    return new Date(year, month, 1 + ((weekday - first.getDay() + 7) % 7) + (n - 1) * 7);
+  };
+  // last occurrence of a weekday in a month, e.g. last Monday of May
+  const calLast = (year, month, weekday) => {
+    const end = new Date(year, month + 1, 0);
+    return new Date(year, month, end.getDate() - ((end.getDay() - weekday + 7) % 7));
+  };
+  // Easter Sunday (Meeus/Jones/Butcher, Gregorian) — it moves every year
+  const calEaster = (year) => {
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100;
+    const d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31);
+    const day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month - 1, day);
+  };
+
+  /* ------------------------------------------------------------------
+     CUSTOM_EVENTS — Tamy's own additions.
+
+     Add one line per event. Dates are 'YYYY-MM-DD'. For something that
+     runs across several days, use `start` and `end` instead of `date`.
+
+       { date:'2027-03-05', icon:'ci-kite', tone:'blue',
+         en:{ title:'Pajama Day', desc:'Wear your cosiest pyjamas!' },
+         es:{ title:'Día de Pijama', desc:'¡Ven con tu pijama más cómoda!' } }
+
+     Icons: ci-heart ci-clover ci-egg ci-flower ci-apple ci-flag ci-sun
+            ci-hands ci-leaf ci-tree ci-star ci-kite ci-balloon
+            ci-house ci-snow
+     Tones: sage (default) rose blue wood sun closed
+     ------------------------------------------------------------------ */
+  const CUSTOM_EVENTS = [];
+
+  // The fixed yearly rhythm: closures first, then the celebrations.
+  function calEventsFor(year) {
+    const thanksgiving = calNth(year, 10, 4, 4);
+    const teacherMon = calNth(year, 4, 1, 1);          // first Monday of May
+    const teacherFri = new Date(year, 4, teacherMon.getDate() + 4);
+    const easter = calEaster(year);
+    const wycMon = calNth(year, 3, 1, 1);              // first Monday of April
+    const wycFri = new Date(year, 3, wycMon.getDate() + 4);
+    const labor = calNth(year, 8, 1, 1);
+    const grandparents = new Date(year, 8, labor.getDate() + 6);  // first Sunday after Labor Day
+    const backMon = calNth(year, 7, 1, 3);             // 3rd Monday of August
+    const backFri = new Date(year, 7, backMon.getDate() + 4);
+
+    /* Every event carries two pictures, and they are NOT the same thing:
+         icon — an SVG line symbol from <defs>, drawn in the grid chip at
+                ~13px, where a painting would be unreadable mush. There is
+                only a small fixed set of these.
+         art  — the watercolour painting shown in the agenda row (52px) and
+                the popover (34px), one per event, from images/ev-<art>.webp.
+       `art` is optional: an event without one falls back to its SVG, so
+       adding an event never produces a blank box. */
+    const closed = (date, art, icon, en, es) => ({
+      date: calIso(date), closed: true, art, icon, tone: 'closed',
+      en: { title: en, desc: "We're closed today — back the next day we're open." },
+      es: { title: es, desc: 'Hoy estamos cerrados — volvemos el siguiente día hábil.' }
+    });
+
+    return [
+      // --- closures ---
+      closed(new Date(year, 0, 1), 'newyear', 'ci-star', "New Year's Day", 'Año Nuevo'),
+      closed(calNth(year, 0, 1, 3), 'mlk', 'ci-hands', 'Martin Luther King Jr. Day', 'Día de Martin Luther King Jr.'),
+      closed(calNth(year, 1, 1, 3), 'presidents', 'ci-flag', "Presidents' Day", 'Día de los Presidentes'),
+      closed(calLast(year, 4, 1), 'memorial', 'ci-flag', 'Memorial Day', 'Día de los Caídos'),
+      closed(new Date(year, 5, 19), 'juneteenth', 'ci-star', 'Juneteenth', 'Juneteenth'),
+      closed(new Date(year, 6, 4), 'july4', 'ci-flag', 'Independence Day', 'Día de la Independencia'),
+      closed(labor, 'house', 'ci-house', 'Labor Day', 'Día del Trabajo'),
+      closed(calNth(year, 9, 1, 2), 'indigenous', 'ci-sun', "Indigenous Peoples' Day", 'Día de los Pueblos Indígenas'),
+      closed(new Date(year, 10, 11), 'veterans', 'ci-flag', 'Veterans Day', 'Día de los Veteranos'),
+      closed(thanksgiving, 'turkey', 'ci-leaf', 'Thanksgiving', 'Día de Acción de Gracias'),
+      closed(new Date(year, 10, thanksgiving.getDate() + 1), 'blackfriday', 'ci-leaf', 'Day after Thanksgiving', 'Día después de Acción de Gracias'),
+      closed(new Date(year, 11, 24), 'xmaseve', 'ci-snow', 'Christmas Eve', 'Nochebuena'),
+      closed(new Date(year, 11, 25), 'xmasday', 'ci-tree', 'Christmas Day', 'Navidad'),
+      closed(new Date(year, 11, 26), 'xmasafter', 'ci-snow', 'Day after Christmas', 'Día después de Navidad'),
+
+      // Closing early rather than shut all day. Marked closed:true on purpose
+      // so the tour date picker won't offer it — a half day is no good for a
+      // visit, and being over-cautious there is the safe way to be wrong.
+      { date: calIso(new Date(year, 11, 31)), closed: true, early: true, art: 'nye', icon: 'ci-star', tone: 'closed',
+        en: { title: "New Year's Eve — Closing Early", desc: 'We close early today. Please check pick-up time with Miss Tamy.' },
+        es: { title: 'Nochevieja — Cerramos Temprano', desc: 'Hoy cerramos temprano. Confirma la hora de recogida con Miss Tamy.' } },
+
+      // --- celebrations ---
+      { date: calIso(new Date(year, 1, 14)), art: 'heart', icon: 'ci-heart', tone: 'rose',
+        en: { title: "Valentine's Day", desc: 'Cards, crafts and a little extra love around the room.' },
+        es: { title: 'Día de San Valentín', desc: 'Tarjetas, manualidades y mucho cariño en el salón.' } },
+      { date: calIso(new Date(year, 2, 2)), art: 'books', icon: 'ci-star', tone: 'blue',
+        en: { title: 'Read Across America Day', desc: 'A whole day of favourite picture books and silly rhymes.' },
+        es: { title: 'Día de la Lectura en América', desc: 'Un día entero de cuentos favoritos y rimas divertidas.' } },
+      { date: calIso(new Date(year, 2, 17)), art: 'clover', icon: 'ci-clover', tone: 'sage',
+        en: { title: "St. Patrick's Day", desc: "Wear green — we'll be hunting for a bit of good luck." },
+        es: { title: 'Día de San Patricio', desc: 'Vístete de verde — buscaremos un poco de buena suerte.' } },
+      { date: calIso(easter), art: 'egg', icon: 'ci-egg', tone: 'blue',
+        en: { title: 'Easter', desc: 'Springtime crafts, stories and a few hidden surprises.' },
+        es: { title: 'Pascua', desc: 'Manualidades de primavera, cuentos y algunas sorpresas escondidas.' } },
+      { start: calIso(wycMon), end: calIso(wycFri), art: 'kitekid', icon: 'ci-kite', tone: 'sun',
+        en: { title: 'Week of the Young Child', desc: 'Music, art, cooking and building — a different kind of fun each day.' },
+        es: { title: 'Semana del Niño Pequeño', desc: 'Música, arte, cocina y construcción — algo distinto cada día.' } },
+      { date: calIso(new Date(year, 3, 22)), art: 'earth', icon: 'ci-tree', tone: 'sage',
+        en: { title: 'Earth Day', desc: 'Planting, digging and learning to look after our little patch of the world.' },
+        es: { title: 'Día de la Tierra', desc: 'Sembrar, excavar y aprender a cuidar nuestro pedacito del mundo.' } },
+      { start: calIso(teacherMon), end: calIso(teacherFri), art: 'teacher', icon: 'ci-apple', tone: 'wood',
+        en: { title: 'Teacher Appreciation Week', desc: 'A whole week to celebrate Miss Tamy and everything she does.' },
+        es: { title: 'Semana del Maestro', desc: 'Una semana entera para celebrar a Miss Tamy y todo lo que hace.' } },
+      { date: calIso(calNth(year, 4, 0, 2)), art: 'mother', icon: 'ci-flower', tone: 'rose',
+        en: { title: "Mother's Day", desc: 'The children make something special to take home.' },
+        es: { title: 'Día de la Madre', desc: 'Los niños preparan algo especial para llevar a casa.' } },
+      { date: calIso(new Date(year, 5, 1)), art: 'children', icon: 'ci-sun', tone: 'sun',
+        en: { title: "International Children's Day", desc: 'Games, music and a day that belongs entirely to the kids.' },
+        es: { title: 'Día Internacional del Niño', desc: 'Juegos, música y un día que es solo de los niños.' } },
+      { date: calIso(calNth(year, 5, 0, 3)), art: 'father', icon: 'ci-star', tone: 'blue',
+        en: { title: "Father's Day", desc: 'The children make something special to take home.' },
+        es: { title: 'Día del Padre', desc: 'Los niños preparan algo especial para llevar a casa.' } },
+      { date: calIso(new Date(year, 6, 30)), art: 'hands', icon: 'ci-hands', tone: 'sun',
+        en: { title: 'International Day of Friendship', desc: 'Celebrating the friendships that grow here.' },
+        es: { title: 'Día Internacional de la Amistad', desc: 'Celebramos las amistades que crecen aquí.' } },
+      { start: calIso(backMon), end: calIso(backFri), art: 'backpack', icon: 'ci-apple', tone: 'wood',
+        en: { title: 'Back-to-School Week', desc: 'Settling into new routines and getting ready for the year ahead.' },
+        es: { title: 'Semana de Regreso a Clases', desc: 'Volvemos a la rutina y nos preparamos para el nuevo año.' } },
+      { date: calIso(grandparents), art: 'grandparents', icon: 'ci-flower', tone: 'rose',
+        en: { title: 'Grandparents Day', desc: 'Pictures, stories and cards for the grandparents we love.' },
+        es: { title: 'Día de los Abuelos', desc: 'Dibujos, cuentos y tarjetas para los abuelos que queremos.' } },
+      { date: calIso(new Date(year, 9, 31)), art: 'halloween', icon: 'ci-leaf', tone: 'wood',
+        en: { title: 'Halloween', desc: 'Costumes welcome — gentle, friendly and not a bit spooky.' },
+        es: { title: 'Halloween', desc: 'Pueden venir disfrazados — algo suave y amistoso, nada de miedo.' } },
+      { date: calIso(new Date(year, 10, 20)), art: 'worldchildren', icon: 'ci-balloon', tone: 'rose',
+        en: { title: 'World Children\u2019s Day', desc: 'A day all about the kids — games, music and treats.' },
+        es: { title: 'Día Mundial del Niño', desc: 'Un día dedicado a los niños — juegos, música y sorpresas.' } }
+    ].concat(CUSTOM_EVENTS);
+  }
+
+  // The tour date picker only needs the days we're shut.
+  function closureDatesFor(year) {
+    return calEventsFor(year).filter(e => e.closed && e.date).map(e => e.date);
+  }
+
   // Restrict tour date picker: no past dates, no weekends
   const tourDateInput = document.getElementById('tourDate');
   const tourDateHint = document.getElementById('tourDateHint');
-  // Tamy's posted holiday closures. Computed per year (rather than a fixed
-  // list) so the floating holidays stay correct without anyone maintaining it.
-  function closureDatesFor(year) {
-    const pad = n => String(n).padStart(2, '0');
-    const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-    // nth occurrence of a weekday in a month, e.g. 3rd Monday of January
-    const nth = (month, weekday, n) => {
-      const first = new Date(year, month, 1);
-      return new Date(year, month, 1 + ((weekday - first.getDay() + 7) % 7) + (n - 1) * 7);
-    };
-    // last occurrence of a weekday in a month, e.g. last Monday of May
-    const last = (month, weekday) => {
-      const end = new Date(year, month + 1, 0);
-      return new Date(year, month, end.getDate() - ((end.getDay() - weekday + 7) % 7));
-    };
-    const thanksgiving = nth(10, 4, 4);
-    return [
-      new Date(year, 0, 1),                                  // New Year's Day
-      nth(0, 1, 3),                                          // MLK Jr. Day
-      nth(1, 1, 3),                                          // Presidents' Day
-      last(4, 1),                                            // Memorial Day
-      new Date(year, 6, 4),                                  // Independence Day
-      nth(8, 1, 1),                                          // Labor Day
-      new Date(year, 10, 11),                                // Veterans Day
-      thanksgiving,                                          // Thanksgiving
-      new Date(year, 10, thanksgiving.getDate() + 1),        // day after Thanksgiving
-      new Date(year, 11, 24),                                // Christmas closure
-      new Date(year, 11, 25),
-      new Date(year, 11, 26)
-    ].map(iso);
-  }
   if (tourDateInput) {
     const today = new Date();
     const localOffsetMs = today.getTimezoneOffset() * 60000;
@@ -1605,6 +2356,399 @@
         tourSubmitBtn.textContent = t('Send Tour Request', 'Enviar Solicitud de Visita');
       });
   });
+
+  /* ==================================================================
+     CALENDAR SCREEN
+     Draws the month, the agenda beneath it, and the detail popover,
+     and handles opening/closing over the top of the site.
+     ================================================================== */
+  (function calendarScreen() {
+    const view    = document.getElementById('calendarView');
+    const frame   = document.getElementById('calFrame');
+    const grid    = document.getElementById('calGrid');
+    const weekRow = document.getElementById('calWeekdays');
+    const agenda  = document.getElementById('calAgenda');
+    const title   = document.getElementById('calMonthTitle');
+    const season  = document.getElementById('calSeasonName');
+    const upNext  = document.getElementById('calUpNext');
+    const pop     = document.getElementById('calPop');
+    const scroller= document.getElementById('calScroll');
+    if (!view || !grid) return;
+
+    const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    const DAYS_EN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const DAYS_ES = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+    // each month gets a name, so the screen feels seasonal rather than clerical
+    const THEMES_EN = ['Fresh Starts','Little Hearts','Windy Days','Puddles & Petals','Springtime Adventures','Sunshine & Stories',
+                       'Summer Splash','Barefoot Days','Back to Rhythm','Falling Leaves','Grateful Hearts','Cosy & Bright'];
+    const THEMES_ES = ['Nuevos Comienzos','Corazoncitos','Días de Viento','Charcos y Pétalos','Aventuras de Primavera','Sol y Cuentos',
+                       'Chapoteo de Verano','Días Descalzos','De Vuelta al Ritmo','Hojas que Caen','Corazones Agradecidos','Cálido y Brillante'];
+    const SEASON_OF = ['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'];
+
+    const es = () => document.documentElement.lang === 'es';
+    const monthName = m => (es() ? MONTHS_ES : MONTHS_EN)[m];
+    const txt = ev => es() ? ev.es : ev.en;
+    const startOf = ev => ev.start || ev.date;
+    const endOf   = ev => ev.end   || ev.date;
+
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const todayIso = calIso(today);
+    let cursor = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    // events touching a given month, sorted by when they start
+    function eventsInMonth(year, month) {
+      const first = calIso(new Date(year, month, 1));
+      const last  = calIso(new Date(year, month + 1, 0));
+      const pool  = calEventsFor(year)
+        .concat(month === 0 ? calEventsFor(year - 1) : [])
+        .concat(month === 11 ? calEventsFor(year + 1) : []);
+      return pool
+        .filter(ev => endOf(ev) >= first && startOf(ev) <= last)
+        .sort((a, b) => startOf(a) < startOf(b) ? -1 : startOf(a) > startOf(b) ? 1 : 0);
+    }
+
+    function icon(ev, cls) {
+      return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + ev.icon + '"/></svg>';
+    }
+    // Paintings that exist as images/ev-<name>.webp. An event whose `art`
+    // is missing from this set falls back to its SVG line icon.
+    //
+    // NOTE this list is a promise, not a check: it protects against an
+    // event naming art that was never listed, but NOT against a listed
+    // name whose file is missing from images/ — that still renders an
+    // empty box. Keep it in step with the directory. (A browser can't
+    // verify it either: getComputedStyle reports a declared background
+    // url() identically whether or not the file loads.)
+    const PAINTED_ART = new Set([
+      'newyear', 'nye', 'mlk', 'presidents', 'memorial', 'juneteenth', 'july4',
+      'indigenous', 'veterans', 'turkey', 'blackfriday', 'xmaseve', 'xmasday',
+      'xmasafter', 'books', 'kitekid', 'earth', 'teacher', 'mother', 'children',
+      'father', 'backpack', 'grandparents', 'halloween', 'worldchildren',
+      'house', 'heart', 'clover', 'egg', 'hands'
+    ]);
+    const artOf = ev => (ev.art && PAINTED_ART.has(ev.art)) ? ev.art : null;
+
+    // Days of remembrance. Their icons stay still on hover — a wiggling
+    // sun on Indigenous Peoples' Day or a pulsing portrait of Dr King
+    // would be careless. Joyful closures like Christmas may still move.
+    const SOLEMN_ART = new Set(['mlk', 'memorial', 'veterans', 'indigenous']);
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+    function longDate(isoStr) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dayName = (es() ? DAYS_ES : DAYS_EN)[dt.getDay()];
+      return es() ? (dayName + ' ' + d + ' de ' + MONTHS_ES[m - 1]) : (dayName + ', ' + MONTHS_EN[m - 1] + ' ' + d);
+    }
+    function rangeLabel(ev) {
+      if (!ev.start) return longDate(ev.date);
+      const a = ev.start.split('-').map(Number), b = ev.end.split('-').map(Number);
+      return es()
+        ? ('Del ' + a[2] + ' al ' + b[2] + ' de ' + MONTHS_ES[a[1] - 1])
+        : (MONTHS_EN[a[1] - 1] + ' ' + a[2] + '\u2013' + b[2]);
+    }
+
+    /* ---------------- the month grid ---------------- */
+    function renderGrid() {
+      const year = cursor.getFullYear(), month = cursor.getMonth();
+      const events = eventsInMonth(year, month);
+      const monthStart = new Date(year, month, 1);
+      const gridStart = new Date(year, month, 1 - monthStart.getDay()); // back to Sunday
+
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const day = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        const dIso = calIso(day);
+        const outside = day.getMonth() !== month;
+        const weekend = day.getDay() === 0 || day.getDay() === 6;
+        const onThis = events.filter(ev => startOf(ev) <= dIso && endOf(ev) >= dIso);
+        const shut = onThis.some(ev => ev.closed);
+
+        const cls = ['cal-day'];
+        if (outside) cls.push('is-outside');
+        if (weekend) cls.push('is-weekend');
+        if (shut && !outside) cls.push('is-closed');
+        if (dIso === todayIso) cls.push('is-today');
+        // Dim days the active filter rules out. An empty day is muted too,
+        // so a filter visibly narrows the month down to what you asked for.
+        if (!outside && activeFilter !== 'all') {
+          const keep = activeFilter === 'closed' ? shut : onThis.some(ev => !ev.closed);
+          if (!keep) cls.push('is-muted');
+        }
+
+        let body = '<span class="cal-daynum">' + day.getDate() + '</span>';
+        if (!outside) {
+          let chips = '';
+          onThis.forEach(ev => {
+            const idx = events.indexOf(ev);
+            const still = SOLEMN_ART.has(ev.art) ? ' data-solemn' : '';
+            if (ev.start) {
+              // one ribbon segment per covered day; ends are rounded where
+              // the run actually begins or ends, or where the week breaks
+              const seg = ['cal-band'];
+              if (dIso === ev.start || day.getDay() === 0) seg.push('band-start');
+              if (dIso === ev.end   || day.getDay() === 6) seg.push('band-end');
+              chips += '<button type="button" class="' + seg.join(' ') + '" data-ev="' + idx + '" data-icon="' + ev.icon + '">' +
+                       icon(ev) + '<span class="cal-band-label">' + esc(txt(ev).title) + '</span></button>';
+            } else {
+              chips += '<button type="button" class="cal-ev tone-' + (ev.tone || 'sage') + '" data-ev="' + idx + '" data-icon="' + ev.icon + '"' + still + '>' +
+                       icon(ev) + '<span class="cal-ev-label">' + esc(txt(ev).title) + '</span></button>';
+            }
+          });
+          if (chips) body += '<span class="cal-dots">' + chips + '</span>';
+        }
+        html += '<div class="' + cls.join(' ') + '" role="gridcell">' + body + '</div>';
+      }
+      grid.innerHTML = html;
+      grid.__events = events;
+    }
+
+    /* ---------------- agenda beneath ---------------- */
+    function renderAgenda() {
+      const all = grid.__events || [];
+      const events = activeFilter === 'all' ? all
+        : all.filter(ev => activeFilter === 'closed' ? !!ev.closed : !ev.closed);
+      if (!events.length) {
+        // two different empty states: a genuinely quiet month, versus a
+        // filter that happens to match nothing here
+        const msg = activeFilter !== 'all'
+          ? (es() ? 'Nada de esto en este mes — prueba otro filtro o mes.'
+                  : 'None of those this month — try another filter or month.')
+          : (es() ? 'Nada programado este mes — ¡un mes tranquilo!'
+                  : 'Nothing on the calendar this month — a quiet one!');
+        agenda.innerHTML = '<p class="cal-agenda-empty">' + msg + '</p>';
+        return;
+      }
+      agenda.innerHTML = events.map(ev => {
+        const s = startOf(ev).split('-').map(Number);
+        const dayLabel = ev.start
+          ? (s[2] + '\u2013' + Number(ev.end.split('-')[2]))
+          : '<b>' + s[2] + '</b>';
+        const dow = ev.start ? '' : (es() ? DAYS_ES : DAYS_EN)[new Date(s[0], s[1] - 1, s[2]).getDay()];
+        // A painted spot illustration where one exists, the SVG otherwise,
+        // so adding an event with a new icon degrades rather than breaks.
+        const a = artOf(ev);
+        const art = a
+          ? '<span class="ag-icon ev-' + a + '"></span>'
+          : '<span class="ag-icon">' + icon(ev) + '</span>';
+        return '<div class="cal-agenda-row' + (ev.closed ? ' is-closed' : '') + '">' +
+          '<span class="ag-date">' + dayLabel + (dow ? '<span>' + dow + '</span>' : '') + '</span>' +
+          '<span class="ag-body"><strong>' + esc(txt(ev).title) + '</strong><span>' + esc(txt(ev).desc) + '</span></span>' +
+          art + '</div>';
+      }).join('');
+    }
+
+    /* ---------------- "what's next" strip ----------------
+       Scoped to the month on screen, so it always reads as a summary of
+       what you're looking at. Past months have nothing still to come. */
+    function renderUpNext() {
+      const soon = (grid.__events || [])
+        .filter(ev => endOf(ev) >= todayIso)
+        .slice(0, 2);
+      if (!soon.length) { upNext.style.display = 'none'; return; }
+      upNext.style.display = '';
+      upNext.innerHTML = '<strong>' + (es() ? 'Próximamente:' : "What's Next:") + '</strong>' +
+        soon.map(ev => '<span>' + esc(txt(ev).title) + ' (' + rangeLabel(ev) + ')</span>')
+            .join('<span class="sep">&bull;</span>');
+    }
+
+    /* ---------------- the seasonal window ----------------
+       Crossfades the two background layers. Keeping a note of which layer
+       is live means the incoming image is decoded into the hidden layer
+       first and only then faded up, so a month never flashes empty cream
+       while its painting is still loading. */
+    /* ---------------- swipe between months ----------------
+       Horizontal drags only: the calendar lives in a scrolling column, so
+       anything with real vertical movement has to stay a scroll. Checking
+       that |dx| clearly beats |dy| is what stops the month flicking over
+       while someone is just scrolling down the page with a thumb. */
+    (function enableSwipe() {
+      const area = view.querySelector('#calScroll');
+      let x0 = null, y0 = null, t0 = 0;
+      area.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) { x0 = null; return; }
+        x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+      }, { passive: true });
+      area.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        const dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Date.now() - t0 > 700) return;              // a slow drag isn't a swipe
+        if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+        step(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    })();
+
+    /* An "Add to your phone" button used to live here, generating an
+       RFC 5545 .ics of the year on screen and the next. Removed on
+       2026-12-19 as unnecessary clutter. PROJECT-LOG.txt records how it
+       worked — including that iCalendar DTEND is exclusive — if it is
+       ever wanted back. */
+
+    /* ---------------- filters ---------------- */
+    let activeFilter = 'all';
+    const filterBar = view.querySelector('#calFilters');
+    filterBar.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-filter]');
+      if (!btn) return;
+      // clicking the active pill clears back to everything, so the filter
+      // is never a trap you have to hunt for the way out of
+      activeFilter = (btn.dataset.filter === activeFilter) ? 'all' : btn.dataset.filter;
+      filterBar.querySelectorAll('button').forEach(b => {
+        const on = b.dataset.filter === activeFilter;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderGrid();
+      renderAgenda();
+      hidePop();
+    });
+
+    const artLayers = [view.querySelector('.cal-art .bg-a'), view.querySelector('.cal-art .bg-b')];
+    let liveLayer = 0;
+    const mKey = m => String(m + 1).padStart(2, '0');
+
+    function paintMonth(month) {
+      const key = mKey(month);
+      const live = artLayers[liveLayer];
+      if (live.dataset.m === key) { live.classList.add('is-on'); return; }
+      const incoming = artLayers[1 - liveLayer];
+      incoming.dataset.m = key;              // CSS supplies the image
+      incoming.classList.add('is-on');
+      live.classList.remove('is-on');
+      liveLayer = 1 - liveLayer;
+    }
+
+    function render() {
+      const year = cursor.getFullYear(), month = cursor.getMonth();
+      title.textContent = monthName(month) + ' ' + year;
+      season.textContent = (es() ? THEMES_ES : THEMES_EN)[month];
+      // on the view, not the frame: the wash layer spans the whole view
+      // and needs to read the seasonal custom properties too
+      view.dataset.season = SEASON_OF[month];
+      paintMonth(month);
+      weekRow.innerHTML = (es() ? DAYS_ES : DAYS_EN).map(d => '<span>' + d + '</span>').join('');
+      renderGrid();
+      renderAgenda();
+      renderUpNext();
+      hidePop();
+    }
+
+    /* ---------------- detail popover ---------------- */
+    const canHover = window.matchMedia('(hover:hover)').matches;
+    let popFor = null;
+
+    function showPop(btn) {
+      const ev = (grid.__events || [])[Number(btn.dataset.ev)];
+      if (!ev) return;
+      popFor = btn;
+      pop.className = 'cal-pop' + (ev.closed ? ' tone-closed' : '');
+      const pa = artOf(ev);
+      const popArt = pa
+        ? '<span class="pop-icon ag-icon ev-' + pa + '"></span>'
+        : icon(ev);
+      pop.innerHTML = '<h4>' + popArt + esc(txt(ev).title) + '</h4>' +
+        '<p class="cal-pop-when">' + esc(rangeLabel(ev)) + '</p>' +
+        '<p>' + esc(txt(ev).desc) + '</p>';
+      pop.setAttribute('aria-hidden', 'false');
+      pop.classList.add('show');
+
+      // place under the chip, nudged back inside the viewport if it would spill
+      const r = btn.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      let left = r.left + r.width / 2 - pr.width / 2;
+      left = Math.max(12, Math.min(left, window.innerWidth - pr.width - 12));
+      let top = r.bottom + 9;
+      if (top + pr.height > window.innerHeight - 12) top = Math.max(12, r.top - pr.height - 9);
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+    }
+    function hidePop() {
+      popFor = null;
+      pop.classList.remove('show');
+      pop.setAttribute('aria-hidden', 'true');
+    }
+
+    grid.addEventListener('click', e => {
+      const btn = e.target.closest('.cal-ev, .cal-band');
+      if (!btn) return;
+      if (popFor === btn) hidePop(); else showPop(btn);
+    });
+    if (canHover) {
+      grid.addEventListener('mouseover', e => {
+        const btn = e.target.closest('.cal-ev, .cal-band');
+        if (btn && popFor !== btn) showPop(btn);
+      });
+      grid.addEventListener('mouseout', e => {
+        const btn = e.target.closest('.cal-ev, .cal-band');
+        if (btn && !btn.contains(e.relatedTarget)) hidePop();
+      });
+    }
+    grid.addEventListener('focusin', e => {
+      const btn = e.target.closest('.cal-ev, .cal-band');
+      if (btn) showPop(btn);
+    });
+    if (scroller) scroller.addEventListener('scroll', hidePop, { passive: true });
+    window.addEventListener('resize', hidePop);
+
+    /* ---------------- month navigation ---------------- */
+    const step = n => { cursor = new Date(cursor.getFullYear(), cursor.getMonth() + n, 1); render(); };
+    document.getElementById('calPrev').addEventListener('click', () => step(-1));
+    document.getElementById('calNext').addEventListener('click', () => step(1));
+    document.getElementById('calToday').addEventListener('click', () => {
+      cursor = new Date(today.getFullYear(), today.getMonth(), 1); render();
+    });
+
+    /* ---------------- opening and closing ---------------- */
+    let savedScroll = 0, isOpen = false;
+
+    function openCal() {
+      if (isOpen) return;
+      isOpen = true;
+      savedScroll = window.scrollY;
+      render();
+      view.classList.add('open');
+      view.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('cal-locked');
+      if (scroller) scroller.scrollTop = 0;
+      document.getElementById('calBack').focus({ preventScroll: true });
+    }
+    function closeCal() {
+      if (!isOpen) return;
+      isOpen = false;
+      hidePop();
+      view.classList.remove('open');
+      view.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('cal-locked');
+      window.scrollTo(0, savedScroll);
+      const link = document.getElementById('calendarNavLink');
+      if (link) link.focus({ preventScroll: true });
+    }
+
+    function syncToHash() {
+      if (window.location.hash === '#calendar') openCal(); else closeCal();
+    }
+    window.addEventListener('hashchange', syncToHash);
+    syncToHash();
+
+    document.getElementById('calBack').addEventListener('click', () => {
+      // step back if the calendar is where we came from, so Back behaves
+      if (window.location.hash === '#calendar') history.back();
+      else closeCal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && isOpen) {
+        if (popFor) hidePop();
+        else if (window.location.hash === '#calendar') history.back();
+        else closeCal();
+      }
+    });
+
+    // redraw when the language is switched
+    window.addEventListener('tswt:lang', () => { if (isOpen) render(); });
+  })();
 </script>
 </body>
 </html>

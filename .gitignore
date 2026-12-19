@@ -1,0 +1,77 @@
+# This repo IS the live website. GitHub Pages publishes the root of main
+# verbatim, so any file committed here is readable by anyone at
+# tinystepswithtamy.com/<filename>. There is no private area.
+#
+# Keep internal notes, drafts and working files out of the commit.
+
+# Internal project notes — contains conversation history and working decisions
+PROJECT-LOG.txt
+
+# Drafts, scratch work and notes
+*.draft.*
+*-draft.*
+notes/
+scratch/
+TODO.txt
+
+# Original full-size photos before processing (the repo only needs the
+# optimised .webp versions that index.html actually references)
+images/originals/
+*.psd
+*.xcf
+
+# Claude Code's own settings. These can record allowed commands and local
+# paths, and settings.local.json is personal to this machine. Nothing here
+# belongs on a public website.
+.claude/
+
+# Business paperwork. This is the one that matters most here: the site
+# deliberately withholds the home address, and a licence, insurance
+# certificate, parent handbook, enrolment form, contract or contact list
+# would carry the address, the licence number, or families' and children's
+# names. Dropping one in this folder and running "git add ." would publish
+# it at tinystepswithtamy.com/<filename>.
+#
+# These are ignored by default so that can't happen by accident. If you
+# ever DO want to publish one — say a blank enrolment form for parents to
+# download — force it in deliberately:
+#     git add -f forms/enrollment-blank.pdf
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.csv
+*.pages
+*.numbers
+private/
+
+# Secrets — nothing here should ever be committed to a public Pages repo
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.json
+
+# If npm is ever run in this folder. There is no build step today, but a
+# committed node_modules is very hard to get back out of a repo's history.
+node_modules/
+package-lock.json
+
+# Editor backups and merge leftovers — easy to create by accident, and
+# *.orig in particular can contain a whole earlier version of a file.
+*.bak
+*.tmp
+*.orig
+*.rej
+
+# OS and editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
