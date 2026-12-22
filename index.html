@@ -205,6 +205,11 @@
   .hero-trust{ display:flex; flex-wrap:wrap; gap:26px; }
   .trust-item{ display:flex; align-items:center; gap:10px; font-size:14px; font-weight:600; color:var(--charcoal); }
   .trust-item svg{ width:20px; height:20px; color:var(--sage-dark); flex-shrink:0;}
+  /* Stacked, not inline: the English row had only ~80px of slack and the
+     number is ~75px, so inline would have forced a wrap. On its own line
+     the badge's width is still set by the label above it, so nothing in
+     the row moves. */
+  .trust-lic{ display:block; font-size:11.5px; font-weight:500; color:var(--muted); letter-spacing:.01em; margin-top:1px; }
 
   .hero-visual{ position:relative; }
   .hero-card{
@@ -1327,7 +1332,7 @@
         <div class="hero-trust anime-hero-item">
           <div class="trust-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg>
-            <span data-i18n-es="Con Licencia y Asegurado">Licensed &amp; Insured</span>
+            <span data-i18n-es="Con Licencia y Asegurado<small class=&quot;trust-lic&quot;>Licencia #343628576</small>">Licensed &amp; Insured<small class="trust-lic">License #343628576</small></span>
           </div>
           <div class="trust-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
@@ -1588,7 +1593,7 @@
             </g>
           </svg></div>
           <h4 data-i18n-es="Almuerzo">Lunch</h4>
-          <p data-i18n-es="Almuerzo empacado de casa">Packed lunch from home</p>
+          <p data-i18n-es="Lo proveemos o lo traes de casa">Provided by us, or packed from home</p>
         </div>
         <div class="schedule-card reveal">
           <div class="icon-tile sage" id="c-nap"><svg viewBox="0 0 24 24">
@@ -1694,7 +1699,7 @@
         </details>
         <details class="faq-item">
           <summary data-i18n-es="¿Proveen comidas y meriendas?<span class=&quot;faq-plus&quot;></span>">Do you provide meals and snacks?<span class="faq-plus"></span></summary>
-          <div class="faq-body"><div class="faq-body-inner"><p data-i18n-es="Proporcionamos desayuno y meriendas nutritivas preparadas en casa. El almuerzo no está incluido, así que por favor envía a tu hijo con un almuerzo empacado. Por favor infórmanos sobre cualquier alergia o necesidad alimenticia durante la inscripción.">We provide home-prepared breakfast and snacks. Lunch is not included, so please send your child with a packed lunch. Please let us know about any allergies or dietary needs during enrollment.</p></div></div>
+          <div class="faq-body"><div class="faq-body-inner"><p data-i18n-es="Proporcionamos desayuno y meriendas nutritivas preparadas en casa. Para el almuerzo puedes elegir: nosotros se lo preparamos, o lo envías empacado de casa — lo que prefieras. Por favor infórmanos sobre cualquier alergia o necesidad alimenticia durante la inscripción.">We provide home-prepared breakfast and snacks. For lunch you have a choice: we can provide it, or you can send your child with a packed lunch &mdash; whichever you prefer. Please let us know about any allergies or dietary needs during enrollment.</p></div></div>
         </details>
         <details class="faq-item">
           <summary data-i18n-es="¿Cómo agendo una visita?<span class=&quot;faq-plus&quot;></span>">How do I schedule a tour?<span class="faq-plus"></span></summary>
@@ -1730,7 +1735,7 @@
           </div>
           <div class="contact-row">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
-            <span><strong data-i18n-es="Horario">Hours</strong><span data-i18n-es="Lunes &ndash; Viernes, 7:30 a.m. &ndash; 5:00 p.m.">Monday &ndash; Friday, 7:30am &ndash; 5:00pm</span></span>
+            <span><strong data-i18n-es="Horario">Hours</strong><span data-i18n-es="Lunes &ndash; Viernes, 7:00 a.m. &ndash; 5:00 p.m.">Monday &ndash; Friday, 7:00am &ndash; 5:00pm</span></span>
           </div>
         </div>
 
@@ -1800,7 +1805,7 @@
           <img src="images/logo-horizontal.webp" alt="Tiny Steps with Tamy" class="brand-logo-img" loading="lazy">
         </a>
         <p data-i18n-es="Cuidado infantil familiar con licencia para bebés y niños pequeños en Rancho Cordova, CA &mdash; donde cada paso se da con amor.">Licensed family child care for infants and toddlers in Rancho Cordova, CA &mdash; where every step is met with love.</p>
-        <p class="footer-license" data-i18n-es="Licencia n.&ordm; 343628576">License #343628576</p>
+        <p class="footer-license" data-i18n-es="Licencia #343628576">License #343628576</p>
       </div>
       <div class="footer-col">
         <h4 data-i18n-es="Explorar">Explore</h4>
